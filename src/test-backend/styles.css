@@ -1,0 +1,175 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #172033;
+  background: #f3f5f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+}
+
+button:hover {
+  opacity: 0.92;
+}
+
+button.secondary {
+  background: #e5e7eb;
+  color: #172033;
+}
+
+button.danger {
+  background: #dc2626;
+  padding: 0.5rem 0.75rem;
+}
+
+.container {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.container.narrow {
+  max-width: 520px;
+}
+
+.card {
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+  padding: 1.5rem;
+}
+
+.topbar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.7rem;
+  width: 100%;
+}
+
+input[type="color"] {
+  height: 48px;
+  padding: 0.2rem;
+}
+
+.two-cols {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.tab {
+  background: #e5e7eb;
+  color: #172033;
+}
+
+.tab.active {
+  background: #2563eb;
+  color: white;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: #64748b;
+}
+
+.message {
+  color: #b45309;
+  min-height: 1.25rem;
+}
+
+.book-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.book {
+  border: 1px solid #e2e8f0;
+  border-left: 8px solid #4f46e5;
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+.book h3 {
+  margin: 0;
+}
+
+.book-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.stars {
+  color: #b45309;
+  letter-spacing: 0.06rem;
+}
+
+@media (max-width: 850px) {
+  .grid,
+  .two-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
