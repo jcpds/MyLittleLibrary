@@ -1,10 +1,34 @@
 import { renderLandingPage } from './pages/landing.js';
-
-if (window.location.pathname === '/') {
-  window.history.replaceState({}, '', '/landing');
-}
+import { renderSignupPage } from './pages/signup.js';
+import { renderLoginPage } from './pages/login.js';
+import { renderNotFoundPage } from './pages/page-not-found.js';
 
 const app = document.getElementById('app');
 
-// Render the landing page when the app loads
-renderLandingPage(app);
+function handleNavigation() {
+  const path = window.location.pathname;
+
+  switch (path) {
+    case '/':
+    case '/landing':
+      renderLandingPage(app);
+      break;
+
+    case '/signup':
+      renderSignupPage(app);
+      break;
+
+    case '/login':
+      renderLoginPage(app);
+      break;
+
+    default:
+      renderNotFoundPage(app);
+      break;
+  }
+}
+
+window.addEventListener('route-change', handleNavigation);
+window.addEventListener('popstate', handleNavigation);
+
+handleNavigation();

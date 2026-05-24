@@ -19,11 +19,16 @@ export function renderLandingPage(container) {
     const signupButton = document.getElementById("signup-button");
     const loginButton = document.getElementById("login-button");
 
+    function navigateTo(path) {
+        window.history.pushState({}, '', path);
+        window.dispatchEvent(new Event('route-change'));
+    }
+
     signupButton.addEventListener("click", () => {
-        console.log("Go to signup page");
+        navigateTo('/signup');
     });
 
     loginButton.addEventListener("click", () => {
-        console.log("Go to login page");
+        navigateTo('/login');
     });
 }
