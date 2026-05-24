@@ -1,34 +1,54 @@
 export function renderLandingPage(container) {
-    container.innerHTML = `
-        <main class="landing-page">
-            <section class="hero">
-                <h1>MyLittleLibrary</h1>
-                <p>
-                    Track the stories you have read, organize your personal library,
-                    and watch your bookshelf grow as your collection grows.
-                </p>
+  container.innerHTML = `
+    <main class="page-background landing-page">
+      <section class="landing-hero">
+        <div class="landing-content">
+          <h1>My Little Library</h1>
 
-                <div class="hero-actions">
-                    <button id="signup-button">Sign Up</button>
-                    <button id="login-button">Log In</button>
-                </div>
-            </section>
-        </main>
-    `;
+          <p class="landing-tagline">
+            Build your own digital bookshelf
+          </p>
 
-    const signupButton = document.getElementById("signup-button");
-    const loginButton = document.getElementById("login-button");
+          <p class="landing-description">
+            Track what you read, save your thoughts, and organize your stories in a library that grows with you!
+          </p>
 
-    function navigateTo(path) {
-        window.history.pushState({}, '', path);
-        window.dispatchEvent(new Event('route-change'));
-    }
+          <div class="landing-actions">
+            <button id="signup-button" class="primary-button">Sign Up</button>
+            <button id="login-button" class="secondary-button">Log In</button>
+          </div>
+        </div>
 
-    signupButton.addEventListener("click", () => {
-        navigateTo('/signup');
-    });
+        <div class="landing-preview">
+          <div class="bookshelf">
+            <div class="shelf-books">
+              <span class="book book-red tall"></span>
+              <span class="book book-gold medium"></span>
+              <span class="book book-brown short"></span>
+              <span class="book book-green tall"></span>
+              <span class="book book-red medium"></span>
+              <span class="book book-gold short"></span>
+            </div>
+            <div class="shelf-board"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  `;
 
-    loginButton.addEventListener("click", () => {
-        navigateTo('/login');
-    });
+  const signupButton = document.getElementById('signup-button');
+  const loginButton = document.getElementById('login-button');
+
+  function navigateTo(path) {
+    window.history.pushState({}, '', path);
+    window.dispatchEvent(new Event('route-change'));
+  }
+
+  signupButton.addEventListener('click', () => {
+    navigateTo('/signup');
+  });
+
+  loginButton.addEventListener('click', () => {
+    navigateTo('/login');
+  });
 }

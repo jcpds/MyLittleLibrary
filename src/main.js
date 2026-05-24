@@ -1,3 +1,4 @@
+import './styles/main.css';
 import { renderLandingPage } from './pages/landing.js';
 import { renderSignupPage } from './pages/signup.js';
 import { renderLoginPage } from './pages/login.js';
