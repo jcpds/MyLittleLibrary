@@ -11,6 +11,13 @@ service cloud.firestore {
         allow read, create, update, delete: if request.auth != null
           && request.auth.uid == userId;
       }
+
+      match /settings/{settingId}
+      {
+        allow read, create, update, delete:
+        if request.auth != null
+        && request.auth.uid == userId;
+      }
     }
 
     match /{document=**} {
