@@ -3,7 +3,7 @@
 //users/{uid}/settings/preferences
 
 //Import the Firestore functions we need
-import {doc, getDoc, setDoc, serverTime} from "firebase/firestore";
+import {doc, getDoc, setDoc, serverTimestamp} from "firebase/firestore";
 //Import Firebase auth and database from config file
 import {auth,db} from "./firebase.js";
 

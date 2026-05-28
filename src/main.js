@@ -3,6 +3,7 @@ import { renderLandingPage } from './pages/landing.js';
 import { renderSignupPage } from './pages/signup.js';
 import { renderLoginPage } from './pages/login.js';
 import { renderNotFoundPage } from './pages/page-not-found.js';
+import { renderSettingsPage } from './pages/settings.js';
 
 const app = document.getElementById('app');
 
@@ -22,6 +23,10 @@ function handleNavigation() {
     case '/login':
       renderLoginPage(app);
       break;
+
+    case '/settings':
+      renderSettingsPage(app);
+      break;  
 
     default:
       renderNotFoundPage(app);
