@@ -1,0 +1,113 @@
+.page-not-found {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+}
+
+.page-not-found-card {
+  width: 100%;
+  max-width: 620px;
+  padding: 42px 40px;
+  text-align: center;
+  background: var(--paper);
+  border: 12px solid var(--red-brown);
+  border-radius: 24px;
+  box-shadow: 0 16px 32px rgba(59, 36, 22, 0.18);
+}
+
+.page-not-found-icon {
+  width: 52px;
+  height: 78px;
+  margin: 0 auto 14px;
+  border: 3px solid rgba(59, 36, 22, 0.25);
+  border-radius: 9px 9px 4px 4px;
+  background: var(--gold);
+  box-shadow: inset -9px 0 rgba(0, 0, 0, 0.12);
+  position: relative;
+}
+
+.page-not-found-icon::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 28px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 250, 242, 0.8);
+  transform: translateX(-50%);
+}
+
+.page-not-found-code {
+  margin: 0 0 12px;
+  color: var(--brown-light);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+.page-not-found-card h1 {
+  margin: 0 0 16px;
+  color: var(--brown-dark);
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.page-not-found-message {
+  max-width: 500px;
+  margin: 0 auto 22px;
+  color: var(--brown);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.page-not-found-message span {
+  display: block;
+}
+
+.page-not-found-fact {
+  max-width: 500px;
+  margin: 0 auto 30px;
+  padding: 16px 18px;
+  color: var(--brown-dark);
+  background: var(--cream);
+  border: 2px solid var(--tan);
+  border-radius: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.page-not-found-button {
+  padding: 14px 26px;
+}
+
+@media (max-width: 600px) {
+  .page-not-found {
+    padding: 36px 20px;
+  }
+
+  .page-not-found-card {
+    padding: 36px 24px;
+    border-width: 10px;
+  }
+
+  .page-not-found-card h1 {
+    font-size: 32px;
+  }
+
+  .page-not-found-message {
+    font-size: 16px;
+  }
+
+  .page-not-found-fact {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 430px) {
+  .page-not-found-button {
+    width: 100%;
+  }
+}
