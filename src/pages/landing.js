@@ -1,8 +1,11 @@
+import { renderHeader, setupHeaderNavigation } from "../components/header.js";
 import { renderFooter } from "../components/footer";
 
 export function renderLandingPage(container) {
   container.innerHTML = `
     <main class="page-background">
+    	${renderHeader()}
+    	
       <section class="landing-page">
         <div class="landing-hero">
           <div class="landing-content">
@@ -17,8 +20,8 @@ export function renderLandingPage(container) {
             </p>
 
             <div class="landing-actions">
-              <button id="signup-button" class="primary-button">Sign Up</button>
-              <button id="login-button" class="secondary-button">Log In</button>
+              <button id="signup-button" class="signup-button">Sign Up</button>
+              <button id="login-button" class="login-button">Log In</button>
             </div>
           </div>
 
@@ -41,6 +44,8 @@ export function renderLandingPage(container) {
       ${renderFooter()}
     </main>
   `;
+
+  setupHeaderNavigation();
 
   const signupButton = document.getElementById('signup-button');
   const loginButton = document.getElementById('login-button');
