@@ -22,6 +22,7 @@ export function renderLandingPage(container) {
             <div class="landing-actions">
               <button id="signup-button" class="signup-button">Sign Up</button>
               <button id="login-button" class="login-button">Log In</button>
+              <button id="test-backend-button" class="login-button">Test Backend</button>
             </div>
           </div>
 
@@ -49,6 +50,7 @@ export function renderLandingPage(container) {
 
   const signupButton = document.getElementById('signup-button');
   const loginButton = document.getElementById('login-button');
+  const testBackendButton = document.getElementById('test-backend-button');
 
   function navigateTo(path) {
     window.history.pushState({}, '', path);
@@ -61,5 +63,9 @@ export function renderLandingPage(container) {
 
   loginButton.addEventListener('click', () => {
     navigateTo('/login');
+  });
+
+  testBackendButton.addEventListener('click', () => {
+    window.location.href = '/test-backend/';
   });
 }
