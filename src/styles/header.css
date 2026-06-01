@@ -104,7 +104,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .site-header {
     padding: 20px 18px 0;
   }

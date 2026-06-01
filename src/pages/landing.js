@@ -1,5 +1,5 @@
 import { renderHeader, setupHeaderNavigation } from "../components/header.js";
-import { renderFooter } from "../components/footer";
+import { renderFooter } from "../components/footer.js";
 
 export function renderLandingPage(container) {
   container.innerHTML = `
