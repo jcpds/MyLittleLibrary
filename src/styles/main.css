@@ -40,31 +40,31 @@ button {
   background: linear-gradient(135deg, var(--cream), var(--tan));
 }
 
-.primary-button,
-.secondary-button {
+.signup-button,
+.login-button {
   border-radius: 10px;
   padding: 12px 24px;
   font-weight: 700;
   transition: background-color 0.15s ease;
 }
 
-.primary-button {
+.signup-button {
   background: var(--brown-dark);
   color: var(--cream);
   border: 2px solid var(--brown-dark);
 }
 
-.secondary-button {
+.login-button {
   background: var(--paper);
   color: var(--brown-dark);
   border: 2px solid var(--brown-dark);
 }
 
-.primary-button:hover {
+.signup-button:hover {
   background-color: var(--brown);
 }
 
-.secondary-button:hover {
+.login-button:hover {
   background-color: var(--tan);
 }
 

@@ -4,6 +4,7 @@ import { renderSignupPage } from './pages/signup.js';
 import { renderLoginPage } from './pages/login.js';
 import { renderNotFoundPage } from './pages/page-not-found.js';
 import { renderSettingsPage } from './pages/settings.js';
+import { renderPageNotFound } from './pages/page-not-found.js';
 
 const app = document.getElementById('app');
 
@@ -29,7 +30,7 @@ function handleNavigation() {
       break;  
 
     default:
-      renderNotFoundPage(app);
+      renderPageNotFound(app);
       break;
   }
 }
