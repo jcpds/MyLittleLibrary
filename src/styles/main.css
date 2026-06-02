@@ -215,3 +215,121 @@ button {
     font-size: 36px;
   }
 }
+
+/*=============== */
+/* Settings Page */
+/*=============== */
+
+.settings-page
+{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 32px;
+}
+
+.settings-page h1
+{
+  margin: 0 0 32px;
+  font-size: 36px;
+  color: var(--brown-dark);
+}
+
+.settings-form
+{
+  width: 100%;
+  max-width: 520px;
+  background: var(--paper);
+  broder: 2px solid var(--tan);
+  border-radius: 16px;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(59, 36, 22, 0.1);
+}
+
+.settings-form label
+{
+  font-weight: 700;
+  color: var(--brown-dark);
+  margin-top: 8px;
+}
+
+.settings-form input [type = "text"],
+.settings-form input [type = "url"],
+.settings-form input [type = "number"],
+.settings-form select
+{
+  padding: 10px 14px;
+  border: 2px solid var(--tan);
+  border-radius: 8px;
+  font:inherit;
+  background: var(--cream);
+  color: var(--brown-dark);
+  width: 100%;
+}
+
+.settings-form input:focus,
+.settings-form select:focus
+{
+  outline: none;
+  border-color: var(--brown);
+}
+
+/* Reading Goal number + timeframe drop down */
+.reading-goal-row
+{
+  display: flex;
+  gap: 12px;
+}
+
+.reading-goal-row input
+{
+  width: 30%;
+}
+
+.reading-goal-row select
+{
+  width: 70%;
+}
+
+/* Notification Toggle */
+.notifications-row
+{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.notifications-row label
+{
+  margin: 0;
+}
+
+.notifications-row input[type = "checkbox"]
+{
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--brown-dark);
+}
+
+/* Success and Error Message */
+.settings-message
+{
+  text-align: center;
+  font-weight: 600;
+  color: var(-green);
+  margin: 0;
+}
+
+.settings-error
+{
+  color: var(--red-brown);
+  font-weight: 600;
+  text-align: center;
+}
+
