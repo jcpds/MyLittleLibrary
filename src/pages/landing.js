@@ -1,8 +1,11 @@
-import { renderFooter } from "../components/footer";
+import { renderHeader, setupHeaderNavigation } from "../components/header.js";
+import { renderFooter } from "../components/footer.js";
 
 export function renderLandingPage(container) {
   container.innerHTML = `
     <main class="page-background">
+    	${renderHeader()}
+    	
       <section class="landing-page">
         <div class="landing-hero">
           <div class="landing-content">
@@ -17,8 +20,9 @@ export function renderLandingPage(container) {
             </p>
 
             <div class="landing-actions">
-              <button id="signup-button" class="primary-button">Sign Up</button>
-              <button id="login-button" class="secondary-button">Log In</button>
+              <button id="signup-button" class="signup-button">Sign Up</button>
+              <button id="login-button" class="login-button">Log In</button>
+              <button id="test-backend-button" class="login-button">Test Backend</button>
             </div>
           </div>
 
@@ -42,8 +46,11 @@ export function renderLandingPage(container) {
     </main>
   `;
 
+  setupHeaderNavigation();
+
   const signupButton = document.getElementById('signup-button');
   const loginButton = document.getElementById('login-button');
+  const testBackendButton = document.getElementById('test-backend-button');
 
   function navigateTo(path) {
     window.history.pushState({}, '', path);
@@ -56,5 +63,9 @@ export function renderLandingPage(container) {
 
   loginButton.addEventListener('click', () => {
     navigateTo('/login');
+  });
+
+  testBackendButton.addEventListener('click', () => {
+    window.location.href = '/test-backend/';
   });
 }

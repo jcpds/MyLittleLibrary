@@ -2,10 +2,9 @@ import './styles/main.css';
 import { renderLandingPage } from './pages/landing.js';
 import { renderSignupPage } from './pages/signup.js';
 import { renderLoginPage } from './pages/login.js';
-import { renderNotFoundPage } from './pages/page-not-found.js';
+import { renderPageNotFound } from './pages/page-not-found.js';
 import { renderSettingsPage } from './pages/settings.js';
 import { initNotificationBanner } from './components/notification-banner.js';
-
 
 const app = document.getElementById('app');
 
@@ -31,7 +30,7 @@ function handleNavigation() {
       break;  
 
     default:
-      renderNotFoundPage(app);
+      renderPageNotFound(app);
       break;
   }
   //Initialize the notification banner once the user is logged in
