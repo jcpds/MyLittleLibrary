@@ -22,7 +22,7 @@ export async function renderSettingsPage(container)
 
         document.getElementById("go-to-login").addEventListener("click", () => {
             window.history.pushState([], "","/login");
-            window.dispatchEvent(new Event("rout-change"));
+            window.dispatchEvent(new Event("route-change"));
         });
         return;
     }
@@ -75,7 +75,7 @@ export async function renderSettingsPage(container)
           id = "readingGoal"
           type = "number"
           min = "0"
-          value = "{settings.readingGoal || 0}"
+          value = "${settings.readingGoal || 0}"
           placeholder = "0"
           />
           <select id = "readingGoalTimeframe">
@@ -85,19 +85,21 @@ export async function renderSettingsPage(container)
           </select>
           </div>
 
-          <!-- Notifications Toggle  (Logic will be built in a different Sprint) -->
-          <div class = "notifications-toggle">
-          label for = "notoifications">Notifications</label>
-          <input
-            id = "notifications"
-            type = "checkbox"
-            ${settings.notifications ? "checked" : ""}
-            />
-          </div>
+          <fieldset class = "notifications-group">
+            <legend class = "notifications-legend">Notifications</legend>
+              <div class = "notifications-row">
+                <input id = "notif-banner" type = "checkbox" ${settings.notifications?.banner ? "checked" : ""} />
+                <label for = "notif-banner">Banner</label>
+            </div>
+            <div class = "notifications-row">
+               <input id = "notif-email" type = "checkbox" ${settings.notifications?.email ? "checked" : ""} />
+               <label for = "notif-email">Email</label>
+            </div>
+          </fieldset>
 
           <!-- Submit Button and Status -->
           <button type = "submit" class = "primary-button"> Save Settings</button>
-          <p id = "settings - message" class = "settings-message"></p>
+          <p id = "settings-message" class = "settings-message"></p>
           </form>
         </section>
         </main>
@@ -111,15 +113,19 @@ document.getElementById("settings-form").addEventListener("submit", async (event
     message.textContent = "Saving...";
     
     const updateSettings = {
-        displayName: document.getElementById("displayName").ariaValueMax.trim(),
-        photoURL: document.getElementById("photoURL").vaulue.trim(),
+        displayName: document.getElementById("displayName").value.trim(),
+        photoURL: document.getElementById("photoURL").value.trim(),
         readingGoal: Number(document.getElementById("readingGoal").value),
         readingGoalTimeframe: document.getElementById("readingGoalTimeframe").value,
-        notifications: document.getElementById("notifications").checked, 
-    };
+        notifications: 
+        {
+          banner: document.getElementById("notif-banner").checked,
+          email: document.getElementById("notif-email").checked
+        },
+      };
 
     try{
-        await updateUserSettings(updatedSettings);
+        await updateUserSettings(updateSettings);
         message.textContent = "Settings saved";
     }
     catch (error)

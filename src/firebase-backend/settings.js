@@ -39,7 +39,7 @@ export async function getUserSettings()
             photoURL: user.photoURL || "",
             readingGoal: 0,
             readingGoalTimeframe: "year", //Default timeframe can be a "week", "month", or "year"
-            notifications: false,
+            notifications: {banner: false, email: false},
         };
     }
 }
@@ -53,7 +53,7 @@ export async function getUserSettings()
 //  displayName: string (optional),
 //  photoURL: string (optional),
 //  readingGoal: number (How many books they want to read)
-//readingGoalTimeFrame: (The timeframe that they want to accomplish the goal by)
+//  readingGoalTimeFrame: (The timeframe that they want to accomplish the goal by)
 //  notifications: boolean (optional),
 //}
 
@@ -78,6 +78,15 @@ export async function updateUserSettings(settings)
             throw new Error("Timeframe must be week, month, or year.");
         }
     }
+        //Makes sure that notifications preference is a boolean
+    if (settings.notifications !== undefined)
+    {
+        const {banner, email} = settings.notifications;
+        if(typeof banner !== "boolean" || typeof email !== "boolean")
+        {
+            throw new Error("Notification settings must be true or false.");
+        }
+    }
     //Points to user settings document in Firestore
     const settingsRef = doc(db, "users", user.uid, "settings", "preferences");
     //Writes the settings to Firestore
@@ -86,7 +95,7 @@ export async function updateUserSettings(settings)
     await setDoc(settingsRef,
         {
             ...settings,
-            updatedAt: serverTimestanp(), //Automatically tracks when settings were last changed
+            updatedAt: serverTimestamp(), //Automatically tracks when settings were last changed
         },
         {merge: true}
     );

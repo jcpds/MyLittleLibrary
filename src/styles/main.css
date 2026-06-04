@@ -241,7 +241,7 @@ button {
   width: 100%;
   max-width: 520px;
   background: var(--paper);
-  broder: 2px solid var(--tan);
+  border: 2px solid var(--tan);
   border-radius: 16px;
   padding: 36px;
   display: flex;
@@ -257,9 +257,9 @@ button {
   margin-top: 8px;
 }
 
-.settings-form input [type = "text"],
-.settings-form input [type = "url"],
-.settings-form input [type = "number"],
+.settings-form input[type = "text"],
+.settings-form input[type = "url"],
+.settings-form input[type = "number"],
 .settings-form select
 {
   padding: 10px 14px;
@@ -322,7 +322,7 @@ button {
 {
   text-align: center;
   font-weight: 600;
-  color: var(-green);
+  color: var(--green);
   margin: 0;
 }
 
@@ -331,5 +331,42 @@ button {
   color: var(--red-brown);
   font-weight: 600;
   text-align: center;
+}
+
+/* Goal reached banner notification */
+.notification-banner
+{
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: var(--green);
+  color: var(--cream);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(59,36,22,0.2);
+  transform: translateY(0);
+  transition: transform 0.3s ease;
+}
+
+.notification-banner.hidden
+{
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+.banner-dismiss
+{
+  background: none;
+  border: none;
+  color: var(--cream);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0 0 0 16px;
+  line-height: 1;
 }
 
