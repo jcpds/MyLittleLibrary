@@ -42,11 +42,69 @@ export function renderLandingPage(container) {
         </div>
       </section>
 
+      <section id="about-section" class="landing-info-section">
+        <div class="landing-info-card">
+          <h2>About Us</h2>
+          
+          <p>
+            My Little Library was created by a team of FIU Computer Science students who wanted
+            to build a more personal way to track reading. Our goal is to give users a private
+            digital library where they can organize their books, save notes, write reviews,
+            and follow their reading progress in one place.
+          </p>
+
+          <p>
+            The app is designed to feel like more than a simple book list. As users add stories
+            to their collection, their library grows with them through a bookshelf-style experience.
+            Whether someone reads novels, short stories, manga, comic, or anything in between, 
+            My Little Library gives them a space to keep their reading journey organized 
+            and easy to revisit.
+          </p>
+        </div>
+      </section>
+
+      <section id="faq-section" class="landing-info-section">
+        <div class="landing-info-card">
+          <h2>FAQ</h2>
+
+          <div class="faq-item">
+            <h3>What can I track?</h3>
+            <p>
+              You can track books, notes, reviews, reading dates, tags, and reading status.
+            </p>
+          </div>
+
+          <div class="faq-item">
+            <h3>Do I need an account?</h3>
+            <p>
+              Yes. Creating an account keeps your library connected to your personal profile.
+            </p>
+          </div>
+
+          <div class="faq-item">
+            <h3>Can I customize my library?</h3>
+            <p>
+              The goal is to let users personalize their digital library experience.
+            </p>
+          </div>
+        </div>
+      </section>
+
       ${renderFooter()}
     </main>
   `;
 
   setupHeaderNavigation();
+
+  const sectionId = window.location.hash.replace("#", "");
+
+  if (sectionId) {
+    const section = document.getElementById(sectionId);
+
+    if (section) {
+      section.scrollIntoView({ behavior: "smooth" });
+    }
+  }
 
   const signupButton = document.getElementById('signup-button');
   const loginButton = document.getElementById('login-button');

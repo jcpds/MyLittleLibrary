@@ -133,6 +133,49 @@ button {
   box-shadow: 0 16px 32px rgba(59, 36, 22, 0.18);
 }
 
+.landing-info-section {
+  width: 100%;
+  padding: 64px 32px;
+  display: flex;
+  justify-content: center;
+  scroll-margin-top: 100px;
+}
+
+.landing-info-card {
+  width: 100%;
+  max-width: 900px;
+  background: var(--paper);
+  border: 2px solid var(--tan);
+  border-radius: 20px;
+  padding: 36px;
+  box-shadow: 0 8px 24px rgba(59, 36, 22, 0.1);
+}
+
+.landing-info-card h2 {
+  margin: 0 0 16px;
+  font-size: 32px;
+}
+
+.landing-info-card p {
+  margin: 0 0 18px;
+  color: var(--brown);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.landing-info-card p:last-child {
+  margin-bottom: 0;
+}
+
+.faq-item {
+  margin-top: 24px;
+}
+
+.faq-item h3 {
+  margin: 0 0 8px;
+  color: var(--brown-dark);
+}
+
 .bookshelf {
   height: 270px;
   display: flex;
