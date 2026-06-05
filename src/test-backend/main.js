@@ -165,7 +165,7 @@ function renderLibrary(user) {
 
           <label>
             Publication Year
-            <input placeholder="YYYY" inputmode="numeric" pattern="\d{4}" maxlength="4" name="year" type="text" required />
+            <input name="year" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1965" required />
           </label>
 
           <label>
@@ -249,6 +249,12 @@ function renderLibrary(user) {
   const formTitle = document.querySelector("#form-title");
   const saveButton = document.querySelector("#save-book");
   const cancelEditButton = document.querySelector("#cancel-edit");
+  const yearInput = form.year;
+  yearInput.addEventListener("input", () => {
+    yearInput.value = yearInput.value.replace(/\D/g, "").slice(0, 4);
+    message.textContent = "";
+  });
+
 
   document.querySelector("#logout").addEventListener("click", logoutUser);
 
@@ -271,6 +277,17 @@ function renderLibrary(user) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    
+    const yearText = form.year.value.trim();
+    const yearNumber = Number(yearText);
+
+    if (!/^[0-9]{4}$/.test(yearText) || yearNumber > 2026) {
+      message.textContent = "Publication year must be a 4-digit year from 0000 to 2026.";
+      showToast("Publication year must be a 4-digit year from 0000 to 2026.", "error");
+      form.year.focus();
+      return;
+    }
+
     const formData = new FormData(event.currentTarget);
     const book = Object.fromEntries(formData.entries());
 

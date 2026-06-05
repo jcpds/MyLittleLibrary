@@ -100,7 +100,7 @@ function cleanBookInput(book) {
 }
 
 function validateBook(cleaned) {
-  const currentYear = new Date().getFullYear();
+  const maxPublicationYear = 2026;
   const today = todayIsoDate();
 
   if (!cleaned.title) {
@@ -120,13 +120,13 @@ function validateBook(cleaned) {
   }
 
   if (!/^\d{4}$/.test(cleaned.year)) {
-    throw new Error("Publication year is required and must be a 4-digit year.");
+    throw new Error("Publication year must be a 4-digit year.");
   }
 
   const numericYear = Number(cleaned.year);
 
-  if (numericYear < 0 || numericYear > currentYear) {
-    throw new Error(`Publication year must be ${currentYear} or earlier.`);
+  if (numericYear > maxPublicationYear) {
+    throw new Error("Publication year must be 2026 or earlier.");
   }
 
   if (!BOOK_GENRES.includes(cleaned.genre)) {
