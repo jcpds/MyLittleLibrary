@@ -3,20 +3,102 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function validStatus() {
+      return request.resource.data.status in ["read", "reading", "unread"];
+    }
+
+    function validRating() {
+      return request.resource.data.rating is int
+        && request.resource.data.rating >= 0
+        && request.resource.data.rating <= 5;
+    }
+
+    function validColor() {
+      return request.resource.data.color is string
+        && request.resource.data.color.matches("^#[0-9a-fA-F]{6}$");
+    }
+
+    function validDates() {
+      return request.resource.data.startDate is string
+        && request.resource.data.endDate is string
+        && (request.resource.data.startDate == "" || request.resource.data.startDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
+        && (request.resource.data.endDate == "" || request.resource.data.endDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
+        && (request.resource.data.startDate == "" || request.resource.data.endDate == "" || request.resource.data.startDate <= request.resource.data.endDate);
+    }
+
+    function validBookData(userId) {
+      return request.resource.data.keys().hasOnly([
+          "title",
+          "titleKey",
+          "year",
+          "duplicateKey",
+          "author",
+          "synopsis",
+          "tags",
+          "genre",
+          "status",
+          "notes",
+          "rating",
+          "startDate",
+          "endDate",
+          "color",
+          "ownerId",
+          "ownerEmail",
+          "createdAt",
+          "updatedAt"
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.titleKey is string
+        && request.resource.data.year is string
+        && request.resource.data.year.matches("^\\d{4}$")
+        && request.resource.data.author is string
+        && request.resource.data.author.size() > 0
+        && request.resource.data.author.size() <= 200
+        && request.resource.data.synopsis is string
+        && request.resource.data.synopsis.size() <= 3000
+        && request.resource.data.tags is string
+        && request.resource.data.tags.size() <= 500
+        && request.resource.data.genre is string
+        && request.resource.data.status is string
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 3000
+        && request.resource.data.ownerId == userId
+        && validStatus()
+        && validRating()
+        && validColor()
+        && validDates();
+    }
+
     match /users/{userId} {
-      allow read, create, update, delete: if request.auth != null
-        && request.auth.uid == userId;
+      allow read, create, update, delete: if isOwner(userId);
 
       match /books/{bookId} {
-        allow read, create, update, delete: if request.auth != null
-          && request.auth.uid == userId;
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && validBookData(userId);
       }
 
-      match /settings/{settingId}
-      {
-        allow read, create, update, delete:
-        if request.auth != null
-        && request.auth.uid == userId;
+      match /bookKeys/{bookKeyId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(["bookId", "title", "titleKey", "year", "createdAt", "updatedAt"])
+          && request.resource.data.bookId is string
+          && request.resource.data.title is string
+          && request.resource.data.titleKey is string
+          && request.resource.data.year is string;
+      }
+
+      match /settings/{settingId} {
+        allow read, create, update, delete: if isOwner(userId);
       }
     }
 

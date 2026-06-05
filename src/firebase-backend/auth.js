@@ -9,6 +9,28 @@ import {
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db, googleProvider } from "./firebase.js";
 
+function friendlyAuthError(error) {
+  const code = error?.code || "";
+
+  if (code === "auth/operation-not-allowed") {
+    return new Error("Google sign-in is not enabled in Firebase Authentication > Sign-in method.");
+  }
+
+  if (code === "auth/unauthorized-domain") {
+    return new Error("This domain is not authorized for Google sign-in. Add localhost and your deployed domain in Firebase Authentication > Settings > Authorized domains.");
+  }
+
+  if (code === "auth/popup-blocked") {
+    return new Error("The Google sign-in popup was blocked by the browser. Allow popups for this site and try again.");
+  }
+
+  if (code === "auth/popup-closed-by-user") {
+    return new Error("The Google sign-in popup was closed before login finished.");
+  }
+
+  return error;
+}
+
 async function saveUserProfile(user, extraData = {}) {
   const userRef = doc(db, "users", user.uid);
 
@@ -19,6 +41,7 @@ async function saveUserProfile(user, extraData = {}) {
       name: extraData.name || user.displayName || "",
       email: user.email || "",
       photoURL: user.photoURL || "",
+      providerId: user.providerData?.[0]?.providerId || "password",
       updatedAt: serverTimestamp(),
       createdAt: serverTimestamp(),
     },
@@ -44,9 +67,13 @@ export async function loginUser(email, password) {
 }
 
 export async function loginWithGoogle() {
-  const credential = await signInWithPopup(auth, googleProvider);
-  await saveUserProfile(credential.user);
-  return credential.user;
+  try {
+    const credential = await signInWithPopup(auth, googleProvider);
+    await saveUserProfile(credential.user);
+    return credential.user;
+  } catch (error) {
+    throw friendlyAuthError(error);
+  }
 }
 
 export async function logoutUser() {
