@@ -1,6 +1,7 @@
-import { auth } from '../firebase-backend/firebase.js'
+import { auth } from "../firebase-backend/firebase.js";
+import { getMyBooks } from "../firebase-backend/books.js";
 
-export function renderStatisticsPage(container) {
+export async function renderStatisticsPage(container) {
   if (!auth.currentUser) {
     container.innerHTML = `
       <main class="page-background">
@@ -20,11 +21,60 @@ export function renderStatisticsPage(container) {
   }
 
   container.innerHTML = `
-      <main class="page-background">
-        <section>
-          <h1>Statistics</h1>
-          <p>You are logged in. Statistics will go here.</p
-        </section>
-      </main>
+    <main class="page-background">
+      <section>
+        <h1>Statistics</h1>
+        <p>Loading your books...</p>
+        <div id="statistics-book-list"></div>
+      </section>
+    </main>
+  `;
+
+  try {
+    const books = await getMyBooks();
+    renderBookList(books);
+  } catch (error) {
+    document.getElementById("statistics-book-list").innerHTML = `
+      <p>Failed to load books: ${error.message}</p>
     `;
+  }
+}
+
+function renderBookList(books) {
+  const bookList = document.getElementById("statistics-book-list");
+
+  if (books.length === 0) {
+    bookList.innerHTML = `
+      <p>No books found. Add books through the test backend first.</p>
+    `;
+    return;
+  }
+
+  bookList.innerHTML = `
+    <h2>Books Found: ${books.length}</h2>
+
+    ${books
+      .map((book) => {
+        return `
+          <article>
+            <h3>${escapeHtml(book.title || "Untitled")}</h3>
+            <p><strong>Author:</strong> ${escapeHtml(book.author || "Unknown")}</p>
+            <p><strong>Status:</strong> ${escapeHtml(book.status || "No status")}</p>
+            <p><strong>Rating:</strong> ${escapeHtml(book.rating || "No rating")}</p>
+            <p><strong>Start Date:</strong> ${escapeHtml(book.startDate || "No start date")}</p>
+            <p><strong>End Date:</strong> ${escapeHtml(book.endDate || "No end date")}</p>
+          </article>
+        `;
+      })
+      .join("")}
+  `;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
