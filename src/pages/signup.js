@@ -1,5 +1,6 @@
 import "../styles/auth.css";
 import { renderHeader, setupHeaderNavigation } from "../components/header.js";
+import { renderFooter } from "../components/footer.js";
 import { registerUser, loginWithGoogle, watchAuth } from "../firebase-backend/auth.js";
 
 export function renderSignupPage(container) {
@@ -62,6 +63,8 @@ function renderSignupForm(container) {
           <p id="signup-message" class="auth-message"></p>
         </div>
       </section>
+
+      ${renderFooter()}
     </main>
   `;
 
