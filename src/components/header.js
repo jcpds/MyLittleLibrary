@@ -22,16 +22,16 @@ export function renderHeader(currentPage = "landing") {
 
   const actionLinks = [
     {
-      label: "Sign Up",
-      path: "/signup",
-      page: "signup",
-      className: "signup-button"
-    },
-    {
       label: "Log In",
       path: "/login",
       page: "login",
       className: "login-button"
+    },
+    {
+      label: "Sign Up",
+      path: "/signup",
+      page: "signup",
+      className: "signup-button"
     }
   ];
 
