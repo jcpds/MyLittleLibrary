@@ -46,12 +46,12 @@ function renderSignupForm(container) {
               <input id="signup-confirm-password" type="password" autocomplete="new-password" minlength="6" required />
             </label>
 
-            <button id="signup-submit" class="signup-button" type="submit">
+            <button id="signup-submit" class="darker-button" type="submit">
               Sign Up
             </button>
           </form>
 
-          <button id="google-signup" class="login-button" type="button">
+          <button id="google-signup" class="lighter-button" type="button">
             Sign Up with Google
           </button>
 

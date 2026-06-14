@@ -36,12 +36,12 @@ function renderLoginForm(container) {
               <input id="login-password" type="password" autocomplete="current-password" minlength="6" required />
             </label>
 
-            <button id="login-submit" class="signup-button" type="submit">
+            <button id="login-submit" class="darker-button" type="submit">
               Log In
             </button>
           </form>
 
-          <button id="google-login" class="login-button" type="button">
+          <button id="google-login" class="lighter-button" type="button">
             Log In with Google
           </button>
 

@@ -20,9 +20,9 @@ export function renderLandingPage(container) {
             </p>
 
             <div class="landing-actions">
-              <button id="signup-button" class="signup-button">Sign Up</button>
-              <button id="login-button" class="login-button">Log In</button>
-              <button id="test-backend-button" class="login-button">Test Backend</button>
+              <button id="signup-button" class="darker-button">Sign Up</button>
+              <button id="login-button" class="lighter-button">Log In</button>
+              <button id="test-backend-button" class="lighter-button">Test Backend</button>
             </div>
           </div>
 
