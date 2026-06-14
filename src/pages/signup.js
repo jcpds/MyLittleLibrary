@@ -8,7 +8,7 @@ export function renderSignupPage(container) {
     unsubscribe();
 
     if (user) {
-      navigateTo("/settings");
+      navigateTo("/library");
       return;
     }
 
@@ -95,7 +95,7 @@ function renderSignupForm(container) {
 
       await registerUser(name, email, password);
 
-      navigateTo("/settings");
+      navigateTo("/library");
     } catch (error) {
       setMessage(signupMessage, error.message, "error");
     } finally {
@@ -110,7 +110,7 @@ function renderSignupForm(container) {
 
       await loginWithGoogle();
 
-      navigateTo("/settings");
+      navigateTo("/library");
     } catch (error) {
       setMessage(signupMessage, error.message, "error");
     } finally {
