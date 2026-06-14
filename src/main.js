@@ -34,11 +34,10 @@ function handleNavigation() {
       break;
   }
 
-  //Initialize the notification banner once the user is logged in
-  initNotificationBanner();
 }
 
 window.addEventListener('route-change', handleNavigation);
 window.addEventListener('popstate', handleNavigation);
 
 handleNavigation();
+initNotificationBanner();

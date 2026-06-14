@@ -1,11 +1,24 @@
 import { registerUser, loginUser, loginWithGoogle, logoutUser, watchAuth } from "../firebase-backend/auth.js";
 import { addBook, updateBook, deleteBook, watchMyBooks, BOOK_GENRES } from "../firebase-backend/books.js";
+import { initNotificationBanner } from "../components/notification-banner.js";
 import "./styles.css";
+import "../styles/main.css";
 
 const app = document.querySelector("#app");
 let unsubscribeBooks = null;
 let currentEditingBookId = "";
 let currentEditingDuplicateKey = "";
+
+//SVG gear icon used for the settings button in both the login and library views.
+//Stored as a string so it can be injected into innerHTML in both renderLogin() and renderLibrary().
+const settingsGearSvg = `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>`;
+
+//navigateToSettings()
+//Used by the settings button in both views.
+//Uses a full page navigation instead of the SPA route-change event because this is a separate entry point from the main app.
+function navigateToSettings() {
+  window.location.href = "/settings";
+}
 
 function stars(rating) {
   const value = Number(rating || 0);
@@ -48,6 +61,9 @@ function renderLogin() {
   }
 
   app.innerHTML = `
+    <div class="login-topbar">
+      <button id="settings-btn" class="tb-settings-btn" aria-label="Settings">${settingsGearSvg}</button>
+    </div>
     <main class="container narrow">
       <section class="card">
         <h1>My Little Library</h1>
@@ -83,6 +99,8 @@ function renderLogin() {
       </section>
     </main>
   `;
+
+  document.querySelector("#settings-btn").addEventListener("click", navigateToSettings);
 
   let mode = "login";
   const nameRow = document.querySelector("#name-row");
@@ -146,7 +164,10 @@ function renderLibrary(user) {
           <h1>My Little Library</h1>
           <p class="muted">Logged in as ${escapeHtml(user.displayName || user.email)}</p>
         </div>
-        <button id="logout" class="secondary" type="button">Logout</button>
+        <div class="topbar-right">
+          <button id="settings-btn" class="tb-settings-btn" aria-label="Settings">${settingsGearSvg}</button>
+          <button id="logout" class="secondary" type="button">Logout</button>
+        </div>
       </header>
 
       <section class="grid">
@@ -256,6 +277,7 @@ function renderLibrary(user) {
   });
 
 
+  document.querySelector("#settings-btn").addEventListener("click", navigateToSettings);
   document.querySelector("#logout").addEventListener("click", logoutUser);
 
   function resetForm() {
@@ -409,6 +431,8 @@ function escapeHtml(value) {
 }
 
 app.innerHTML = `<main class="container narrow"><section class="card"><h1>Loading Firebase...</h1></section></main>`;
+
+initNotificationBanner();
 
 watchAuth((user) => {
   if (user) {
