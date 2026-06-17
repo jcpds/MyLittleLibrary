@@ -2,6 +2,7 @@ import './styles/main.css';
 import { renderLandingPage } from './pages/landing.js';
 import { renderSignupPage } from './pages/signup.js';
 import { renderLoginPage } from './pages/login.js';
+import { renderLibraryPage } from './pages/library.js';
 import { renderSettingsPage } from './pages/settings.js';
 import { renderPageNotFound } from './pages/page-not-found.js';
 import { initNotificationBanner } from './components/notification-banner.js';
@@ -23,6 +24,10 @@ function handleNavigation() {
 
     case '/login':
       renderLoginPage(app);
+      break;
+
+    case '/library':
+      renderLibraryPage(app);
       break;
 
     case '/settings':

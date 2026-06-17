@@ -40,32 +40,51 @@ button {
   background: linear-gradient(135deg, var(--cream), var(--tan));
 }
 
-.signup-button,
-.login-button {
-  border-radius: 10px;
-  padding: 12px 24px;
+.darker-button,
+.lighter-button {
+  border-radius: 999px;
+  padding: 11px 24px;
   font-weight: 700;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
-.signup-button {
+.darker-button {
   background: var(--brown-dark);
   color: var(--cream);
-  border: 2px solid var(--brown-dark);
+  border: 1px solid var(--brown-dark);
+  box-shadow: 0 6px 14px rgba(59, 36, 22, 0.18);
 }
 
-.login-button {
-  background: var(--paper);
+.lighter-button {
+  background: rgba(255, 253, 248, 0.75);
   color: var(--brown-dark);
-  border: 2px solid var(--brown-dark);
+  border: 1px solid rgba(59, 36, 22, 0.28);
+  box-shadow: 0 4px 12px rgba(59, 36, 22, 0.08);
 }
 
-.signup-button:hover {
+.darker-button:hover {
   background-color: var(--brown);
+  border-color: var(--brown);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(59, 36, 22, 0.22);
 }
 
-.login-button:hover {
-  background-color: var(--tan);
+.lighter-button:hover {
+  background-color: var(--paper);
+  border-color: var(--brown);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(59, 36, 22, 0.12);
+}
+
+.darker-button:active,
+.lighter-button:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(59, 36, 22, 0.14);
 }
 
 .site-footer {

@@ -21,7 +21,7 @@ export function renderPageNotFound(container) {
             <strong>Fun fact:</strong> Rereading a favorite book can feel different because you may notice new details each time.
           </p>
           
-          <button id="landing-button" class="signup-button page-not-found-button">
+          <button id="landing-button" class="darker-button page-not-found-button">
             Return to Landing Page
           </button>
         </div>
