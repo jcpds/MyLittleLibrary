@@ -38,6 +38,7 @@ function renderLibrary(container, user) {
             <p class="muted">Logged in as ${escapeHtml(user.displayName || user.email)}</p>
           </div>
           <div class="library-actions-main">
+            <button id="statistics-open" class="lighter-button" type="button">Statistics</button>
             <button id="add-book-open" class="darker-button" type="button">Add Book</button>
             <button id="logout" class="lighter-button" type="button">Logout</button>
           </div>
@@ -63,6 +64,7 @@ function renderLibrary(container, user) {
     </main>
   `;
 
+  const statisticsButton = container.querySelector("#statistics-open");
   const addBookButton = container.querySelector("#add-book-open");
   const logoutButton = container.querySelector("#logout");
   const bookList = container.querySelector("#book-list");
@@ -70,6 +72,7 @@ function renderLibrary(container, user) {
   const modalContent = container.querySelector("#modal-content");
   const backdrop = container.querySelector("#book-modal-backdrop");
 
+  statisticsButton.addEventListener("click", () => { navigateTo("/statistics")});
   addBookButton.addEventListener("click", () => openAddModal(container));
   backdrop.addEventListener("click", () => closeModal(container));
 
