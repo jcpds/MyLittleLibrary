@@ -5,9 +5,13 @@ import { renderLoginPage } from './pages/login.js';
 import { renderLibraryPage } from './pages/library.js';
 import { renderStatisticsPage } from './pages/statistics.js';
 import { renderSettingsPage } from './pages/settings.js';
+import { renderReadingGoalPage } from './pages/reading-goal.js';
+import { renderCustomizationPage } from './pages/customization.js';
+import { renderDataAnalyticsPage } from './pages/data-analytics.js';
 import { renderPageNotFound } from './pages/page-not-found.js';
 import { initNotificationBanner } from './components/notification-banner.js';
 import { watchAuth } from './firebase-backend/auth.js';
+import { initReadingGoalProgress } from './components/reading-goal-progress.js';
 
 const app = document.getElementById('app');
 
@@ -40,6 +44,18 @@ function handleNavigation() {
       renderSettingsPage(app);
       break;
 
+    case '/reading-goal':
+      renderReadingGoalPage(app);
+      break;
+
+    case '/customization':
+      renderCustomizationPage(app);
+      break;
+
+    case '/data-analytics':
+      renderDataAnalyticsPage(app);
+      break;
+
     default:
       renderPageNotFound(app);
       break;
@@ -53,4 +69,5 @@ window.addEventListener('popstate', handleNavigation);
 watchAuth(() => {
   handleNavigation();
   initNotificationBanner();
+  initReadingGoalProgress();
 });

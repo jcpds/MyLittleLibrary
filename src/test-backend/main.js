@@ -1,6 +1,8 @@
 import { registerUser, loginUser, loginWithGoogle, logoutUser, watchAuth } from "../firebase-backend/auth.js";
 import { addBook, updateBook, deleteBook, watchMyBooks, BOOK_GENRES } from "../firebase-backend/books.js";
 import { initNotificationBanner } from "../components/notification-banner.js";
+//Imported to show a live reading goal progress bar in the library view.
+import { mountGoalProgressInto } from "../components/reading-goal-progress.js";
 import "./styles.css";
 import "../styles/main.css";
 
@@ -9,15 +11,56 @@ let unsubscribeBooks = null;
 let currentEditingBookId = "";
 let currentEditingDuplicateKey = "";
 
-//SVG gear icon used for the settings button in both the login and library views.
-//Stored as a string so it can be injected into innerHTML in both renderLogin() and renderLibrary().
-const settingsGearSvg = `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>`;
+//CHANGED: Replaced the old settingsGearSvg string and navigateToSettings() function with
+//a hamburger menu + dropdown. The product owner requested that the gear icon be removed in
+//favor of a modern dropdown that lets users navigate to Customization, Reading Goal,
+//Settings, and Data Analytics. menuHtml is a shared string injected into both renderLogin()
+//and renderLibrary() so the menu looks and behaves the same in both views.
+const menuHtml = `
+  <div class="tb-menu-wrapper">
+    <button class="tb-menu-btn" aria-label="Open menu" aria-expanded="false">
+      <span class="tb-hamburger-line"></span>
+      <span class="tb-hamburger-line"></span>
+      <span class="tb-hamburger-line"></span>
+    </button>
+    <div class="tb-dropdown" role="menu" aria-hidden="true">
+      <button class="tb-dropdown-item" data-nav="/customization">Customization</button>
+      <button class="tb-dropdown-item" data-nav="/reading-goal">Reading Goal</button>
+      <button class="tb-dropdown-item" data-nav="/settings">Settings</button>
+      <button class="tb-dropdown-item" data-nav="/data-analytics">Data Analytics</button>
+    </div>
+  </div>
+`;
 
-//navigateToSettings()
-//Used by the settings button in both views.
-//Uses a full page navigation instead of the SPA route-change event because this is a separate entry point from the main app.
-function navigateToSettings() {
-  window.location.href = "/settings";
+//setupMenuButton()
+//Wires up the hamburger toggle and dropdown item navigation after innerHTML is set.
+//Called once in both renderLogin() and renderLibrary() since each re-renders the DOM.
+//Uses window.location.href (full navigation) instead of the SPA route-change event
+//because the test backend is a separate entry point from the main app.
+function setupMenuButton() {
+  const menuBtn = document.querySelector(".tb-menu-btn");
+  const dropdown = document.querySelector(".tb-dropdown");
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = dropdown.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", isOpen);
+    dropdown.setAttribute("aria-hidden", !isOpen);
+  });
+
+  document.addEventListener("click", () => {
+    if (dropdown.classList.contains("open")) {
+      dropdown.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.querySelectorAll(".tb-dropdown-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      window.location.href = item.dataset.nav;
+    });
+  });
 }
 
 function stars(rating) {
@@ -62,7 +105,7 @@ function renderLogin() {
 
   app.innerHTML = `
     <div class="login-topbar">
-      <button id="settings-btn" class="tb-settings-btn" aria-label="Settings">${settingsGearSvg}</button>
+      ${menuHtml}
     </div>
     <main class="container narrow">
       <section class="card">
@@ -100,7 +143,7 @@ function renderLogin() {
     </main>
   `;
 
-  document.querySelector("#settings-btn").addEventListener("click", navigateToSettings);
+  setupMenuButton();
 
   let mode = "login";
   const nameRow = document.querySelector("#name-row");
@@ -165,10 +208,12 @@ function renderLibrary(user) {
           <p class="muted">Logged in as ${escapeHtml(user.displayName || user.email)}</p>
         </div>
         <div class="topbar-right">
-          <button id="settings-btn" class="tb-settings-btn" aria-label="Settings">${settingsGearSvg}</button>
+          ${menuHtml}
           <button id="logout" class="secondary" type="button">Logout</button>
         </div>
       </header>
+
+      <div id="goal-progress-card" class="reading-goal-card tb-goal-card"></div>
 
       <section class="grid">
         <form id="book-form" class="card form">
@@ -277,7 +322,9 @@ function renderLibrary(user) {
   });
 
 
-  document.querySelector("#settings-btn").addEventListener("click", navigateToSettings);
+  mountGoalProgressInto(document.querySelector("#goal-progress-card"));
+
+  setupMenuButton();
   document.querySelector("#logout").addEventListener("click", logoutUser);
 
   function resetForm() {

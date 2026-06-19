@@ -76,23 +76,6 @@ export async function renderSettingsPage(container)
             placeholder = "https://example.com/your-photo.jpg"
           />
 
-          <!-- Reading Goal -->
-          <label for = "readingGoal">Reading Goal</label>
-          <div class = "reading-goal-row">
-          <input
-          id = "readingGoal"
-          type = "number"
-          min = "0"
-          value = "${settings.readingGoal || 0}"
-          placeholder = "0"
-          />
-          <select id = "readingGoalTimeframe">
-          <option value = "week" ${settings.readingGoalTimeframe === "week" ? "selected" : ""}>Per Week</option>
-          <option value = "month" ${settings.readingGoalTimeframe === "month" ? "selected" : ""}>Per Month</option>
-          <option value = "year" ${settings.readingGoalTimeframe === "year" ? "selected" : ""}>Per Year</option>
-          </select>
-          </div>
-
           <fieldset class = "notifications-group">
             <legend class = "notifications-legend">Notifications</legend>
               <div class = "notifications-row">
@@ -115,19 +98,17 @@ export async function renderSettingsPage(container)
 
 setupHeaderNavigation();
 
-document.getElementById("settings-form").addEventListener("submit", async (event) => 
+document.getElementById("settings-form").addEventListener("submit", async (event) =>
     {
     event.preventDefault();
 
     const message = document.getElementById("settings-message");
     message.textContent = "Saving...";
-    
+
     const updateSettings = {
         displayName: document.getElementById("displayName").value.trim(),
         photoURL: document.getElementById("photoURL").value.trim(),
-        readingGoal: Number(document.getElementById("readingGoal").value),
-        readingGoalTimeframe: document.getElementById("readingGoalTimeframe").value,
-        notifications: 
+        notifications:
         {
           banner: document.getElementById("notif-banner").checked,
           email: document.getElementById("notif-email").checked
