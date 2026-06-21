@@ -20,26 +20,34 @@ export async function renderStatisticsPage(container) {
 
   container.innerHTML = `
     <main class="page-background statistics-background">
-      <section class="statistics-page">
-        <header class="statistics-header">
+      <section class="library-page statistics-page">
+        <header class="library-topbar">
           <div>
             <h1>Statistics</h1>
-            <p class="statistics-description">Review your reading progress and ratings.</p>
+            <p class="muted">Review your reading progress and ratings.</p>
           </div>
 
-          <div class="statistics-filter-row">
-            <label for="statistics-period">Time Period</label>
-            <select id="statistics-period">
-              ${renderPeriodOptions()}
-            </select>
+          <div class="library-actions-main">
+            <button id="back-to-library" class="lighter-button" type="button">Back to Library</button>
           </div>
-
-          <button id="back-to-library" class="lighter-button" type="button">Back to Library</button>
         </header>
 
-        <section class="statistics-card">
+        <section class="library-card library-list-card">
+          <div class="statistics-card-header">
+            <h2>Summary</h2>
+
+            <div class="statistics-filter-row">
+              <label for="statistics-period">Time Period</label>
+              <select id="statistics-period">
+                ${renderPeriodOptions()}
+              </select>
+            </div>
+
+            <div></div>
+          </div>
+
           <div id="statistics-content">
-            <p>Loading your statistics...</p>
+            <p class="muted">Loading your statistics...</p>
           </div>
         </section>
       </section>
@@ -68,8 +76,8 @@ export async function renderStatisticsPage(container) {
 function renderLoggedOutView(container) {
   container.innerHTML = `
     <main class="page-background statistics-background">
-      <section class="statistics-page">
-        <div class="statistics-card center-card">
+      <section class="library-page statistics-page">
+        <div class="library-card center-card">
           <h1>Statistics</h1>
           <p class="settings-error">You must be logged in to view statistics.</p>
           <button id="go-to-login" class="darker-button" type="button">Go to Login</button>
@@ -92,7 +100,7 @@ function renderStatistics(periodKey) {
     content.innerHTML = `
       <div class="empty-statistics">
         <h2>No books found</h2>
-        <p class="statistics-description">Add books in your Library first.</p>
+        <p class="muted">Add books in your Library first.</p>
       </div>
     `;
     return;
@@ -102,7 +110,7 @@ function renderStatistics(periodKey) {
     content.innerHTML = `
       <div class="empty-statistics">
         <h2>No books found for this period</h2>
-        <p class="statistics-description">Try selecting a longer time period.</p>
+        <p class="muted">Try selecting a longer time period.</p>
       </div>
     `;
     return;
@@ -115,8 +123,6 @@ function renderStatistics(periodKey) {
   const averageRating = getAverageRating(books);
 
   content.innerHTML = `
-    <h2 class="statistics-section-title">Summary</h2>
-
     <div class="statistics-summary-grid">
       <article class="stat-box">
         <span>Total Books in Period</span>
@@ -135,18 +141,18 @@ function renderStatistics(periodKey) {
     </div>
 
     <div class="statistics-grid">
-      <section class="statistics-card inner-card">
+      <section class="statistics-inner-card">
         <h2>Status Breakdown</h2>
         ${renderStatusBreakdown(statusCounts)}
       </section>
 
-      <section class="statistics-card inner-card">
+      <section class="statistics-inner-card">
         <h2>Rating Breakdown</h2>
         ${renderRatingBreakdown(ratingCounts)}
       </section>
     </div>
 
-    <section class="statistics-card inner-card">
+    <section class="statistics-inner-card">
       <h2>Reading Time Comparison</h2>
       ${renderReadingTimeComparison(readingTimes)}
     </section>
@@ -309,7 +315,7 @@ function renderRatingBreakdown(counts) {
 function renderReadingTimeComparison(readingTimes) {
   if (readingTimes.length === 0) {
     return `
-      <p class="statistics-description">No completed books with both start and end dates found for this period.</p>
+      <p class="muted">No completed books with both start and end dates found for this period.</p>
     `;
   }
 
@@ -321,7 +327,7 @@ function renderReadingTimeComparison(readingTimes) {
             <article class="reading-time-item">
               <div>
                 <h3>${escapeHtml(book.title)}</h3>
-                <p class="statistics-description">by ${escapeHtml(book.author)}</p>
+                <p class="muted">by ${escapeHtml(book.author)}</p>
               </div>
 
               <strong>${book.days} ${book.days === 1 ? "day" : "days"}</strong>
