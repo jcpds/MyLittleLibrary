@@ -38,7 +38,7 @@ function renderLibrary(container, user) {
             <p class="muted">Logged in as ${escapeHtml(user.displayName || user.email)}</p>
           </div>
           <div class="library-actions-main">
-            <button id="statistics-open" class="lighter-button" type="button">Statistics</button>
+            <button id="statistics-open" class="library-stats-button" type="button">Statistics</button>
             <button id="add-book-open" class="darker-button" type="button">Add Book</button>
             <button id="logout" class="lighter-button" type="button">Logout</button>
           </div>
