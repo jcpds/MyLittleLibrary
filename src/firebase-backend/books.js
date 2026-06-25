@@ -310,3 +310,15 @@ export function watchMyBooks(callback, errorCallback = console.error) {
     errorCallback
   );
 }
+
+export async function getMyBooks() {
+  const user = requireUser();
+  const booksRef = collection(db, "users", user.uid, "books");
+  const booksQuery = query(booksRef, orderBy("createdAt", "desc"));
+  const snapshot = await getDocs(booksQuery);
+
+  return snapshot.docs.map((document) => ({
+    id: document.id,
+    ...document.data(),
+  }));
+}

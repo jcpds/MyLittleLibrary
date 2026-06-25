@@ -274,6 +274,24 @@
   transform: translateY(-1px);
 }
 
+.library-stats-button {
+  background: rgba(216, 162, 74, 0.2);
+  border: 1px solid rgba(216, 162, 74, 0.5);
+  border-radius: 999px;
+  color: var(--brown-dark);
+  cursor: pointer;
+  font-weight: 700;
+  padding: 11px 24px;
+  box-shadow: 0 4px 12px rgba(59, 36, 22, 0.08);
+}
+
+.library-stats-button:hover {
+  background: rgba(216, 162, 74, 0.28);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(59, 36, 22, 0.12);
+}
+
 body.modal-open {
   overflow: hidden;
 }

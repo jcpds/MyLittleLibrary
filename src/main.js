@@ -3,9 +3,11 @@ import { renderLandingPage } from './pages/landing.js';
 import { renderSignupPage } from './pages/signup.js';
 import { renderLoginPage } from './pages/login.js';
 import { renderLibraryPage } from './pages/library.js';
+import { renderStatisticsPage } from './pages/statistics.js';
 import { renderSettingsPage } from './pages/settings.js';
 import { renderPageNotFound } from './pages/page-not-found.js';
 import { initNotificationBanner } from './components/notification-banner.js';
+import { watchAuth } from './firebase-backend/auth.js';
 
 const app = document.getElementById('app');
 
@@ -30,9 +32,13 @@ function handleNavigation() {
       renderLibraryPage(app);
       break;
 
+    case '/statistics':
+      renderStatisticsPage(app);
+      break;
+
     case '/settings':
       renderSettingsPage(app);
-      break;  
+      break;
 
     default:
       renderPageNotFound(app);
@@ -44,5 +50,7 @@ function handleNavigation() {
 window.addEventListener('route-change', handleNavigation);
 window.addEventListener('popstate', handleNavigation);
 
-handleNavigation();
-initNotificationBanner();
+watchAuth(() => {
+  handleNavigation();
+  initNotificationBanner();
+});
