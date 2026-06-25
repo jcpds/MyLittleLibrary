@@ -2,10 +2,13 @@ import "../styles/library.css";
 import { logoutUser, watchAuth } from "../firebase-backend/auth.js";
 import { addBook, updateBook, deleteBook, watchMyBooks, BOOK_GENRES } from "../firebase-backend/books.js";
 
+const DEFAULT_BOOK_COVER = "/assets/default-book-cover.svg";
+
 let unsubscribeBooks = null;
 let currentBooks = [];
 let activeBook = null;
 let activeMode = "closed";
+let selectedCoverDataUrl = "";
 
 export function renderLibraryPage(container) {
   const unsubscribe = watchAuth((user) => {
@@ -28,6 +31,7 @@ export function renderLibraryPage(container) {
 function renderLibrary(container, user) {
   activeBook = null;
   activeMode = "closed";
+  selectedCoverDataUrl = "";
 
   container.innerHTML = `
     <main class="page-background">
@@ -69,7 +73,6 @@ function renderLibrary(container, user) {
   const logoutButton = container.querySelector("#logout");
   const bookList = container.querySelector("#book-list");
   const modal = container.querySelector("#book-modal");
-  const modalContent = container.querySelector("#modal-content");
   const backdrop = container.querySelector("#book-modal-backdrop");
 
   statisticsButton.addEventListener("click", () => { navigateTo("/statistics")});
@@ -164,6 +167,14 @@ function renderLibrary(container, user) {
     const formData = new FormData(form);
     const book = Object.fromEntries(formData.entries());
 
+    book.coverImageDataUrl = selectedCoverDataUrl || activeBook?.coverImageDataUrl || "";
+    book.coverImageName = form.dataset.coverImageName || activeBook?.coverImageName || "";
+
+    if (book.status === "unread") {
+      book.startDate = "N/A";
+      book.endDate = "N/A";
+    }
+
     try {
       if (activeMode === "add") {
         if (message) message.textContent = "Adding book...";
@@ -195,6 +206,50 @@ function renderLibrary(container, user) {
       if (message) message.textContent = "";
     }
   });
+
+  modal.addEventListener("change", (event) => {
+    const target = event.target;
+
+    if (target instanceof HTMLSelectElement && target.name === "status") {
+      applyUnreadDateState(modal.querySelector("#book-form"));
+    }
+
+    if (target instanceof HTMLInputElement && target.name === "coverImageFile") {
+      const file = target.files?.[0];
+      if (file) {
+        handleCoverFile(file, modal.querySelector("#book-form"));
+      }
+    }
+  });
+
+  modal.addEventListener("dragover", (event) => {
+    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    if (dropZone) {
+      event.preventDefault();
+      dropZone.classList.add("is-dragging");
+    }
+  });
+
+  modal.addEventListener("dragleave", (event) => {
+    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    if (dropZone) {
+      dropZone.classList.remove("is-dragging");
+    }
+  });
+
+  modal.addEventListener("drop", (event) => {
+    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    if (!dropZone) {
+      return;
+    }
+
+    event.preventDefault();
+    dropZone.classList.remove("is-dragging");
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      handleCoverFile(file, modal.querySelector("#book-form"));
+    }
+  });
 }
 
 function renderBookList(bookList, books) {
@@ -211,11 +266,14 @@ function renderBookList(bookList, books) {
   bookList.innerHTML = books.map((book) => `
     <article class="library-book" style="border-left-color: ${escapeHtml(book.color || "#4f46e5")}">
       <div class="book-summary-row">
-        <div>
-          <button class="book-title-button" data-view-id="${escapeHtml(book.id)}" type="button">
-            ${escapeHtml(book.title || "Untitled Book")}
-          </button>
-          <p class="muted">by ${escapeHtml(book.author || "Unknown author")}</p>
+        <div class="book-list-left">
+          <img class="book-cover-thumb" src="${escapeAttribute(book.coverImageDataUrl || DEFAULT_BOOK_COVER)}" alt="${escapeAttribute((book.title || "Book") + " cover")}" />
+          <div>
+            <button class="book-title-button" data-view-id="${escapeHtml(book.id)}" type="button">
+              ${escapeHtml(book.title || "Untitled Book")}
+            </button>
+            <p class="muted">by ${escapeHtml(book.author || "Unknown author")}</p>
+          </div>
         </div>
         <div class="book-meta-right">
           <span class="status-pill">${escapeHtml(book.status || "unread")}</span>
@@ -245,22 +303,28 @@ function renderBookList(bookList, books) {
 function openAddModal(container) {
   activeBook = null;
   activeMode = "add";
+  selectedCoverDataUrl = "";
   setModalContent(container, renderBookForm("add"));
   showModal(container);
+  initializeModalForm(container);
 }
 
 function openViewModal(container, book) {
   activeBook = book;
   activeMode = "view";
+  selectedCoverDataUrl = book.coverImageDataUrl || "";
   setModalContent(container, renderBookForm("view", book));
   showModal(container);
+  initializeModalForm(container);
 }
 
 function openEditModal(container, book) {
   activeBook = book;
   activeMode = "edit";
+  selectedCoverDataUrl = book.coverImageDataUrl || "";
   setModalContent(container, renderBookForm("edit", book));
   showModal(container);
+  initializeModalForm(container);
 }
 
 function setModalContent(container, html) {
@@ -282,6 +346,13 @@ function closeModal(container) {
   document.body.classList.remove("modal-open");
   activeBook = null;
   activeMode = "closed";
+  selectedCoverDataUrl = "";
+}
+
+function initializeModalForm(container) {
+  const form = container.querySelector("#book-form");
+  if (!form) return;
+  applyUnreadDateState(form);
 }
 
 function renderBookForm(mode, book = {}) {
@@ -291,15 +362,32 @@ function renderBookForm(mode, book = {}) {
   const isAdd = mode === "add";
   const disabled = isView ? "disabled" : "";
   const title = isAdd ? "Add a Book" : isEdit ? "Edit Book" : "Book Details";
+  const status = book.status || "unread";
+  const isUnread = status === "unread";
+  const startDateValue = isUnread ? "N/A" : (book.startDate || "");
+  const endDateValue = isUnread ? "N/A" : (book.endDate || "");
+  const coverImage = book.coverImageDataUrl || DEFAULT_BOOK_COVER;
 
   return `
-    <form id="book-form" class="library-form modal-form">
+    <form id="book-form" class="library-form modal-form" data-cover-image-name="${escapeAttribute(book.coverImageName || "")}">
       <div class="modal-header-row">
         <div>
           <h2 id="modal-title">${title}</h2>
           <p class="muted small">${isView ? "Viewing saved book information." : "Fill in the book information below."}</p>
         </div>
         <button class="modal-close" data-close-modal type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="cover-field">
+        <span class="cover-label">Book Cover</span>
+        <div class="cover-control-row">
+          <img id="cover-preview" class="cover-preview" src="${escapeAttribute(coverImage)}" alt="Book cover preview" />
+          <label class="cover-drop-zone ${isView ? "is-readonly" : ""}">
+            <input name="coverImageFile" type="file" accept="image/*" ${disabled} />
+            <span>${isView ? "Cover image" : "Drag and drop a cover image here, or click to choose one."}</span>
+            <small>${isView ? "The default icon is shown if no cover was uploaded." : "PNG/JPG/WebP/GIF accepted. Small images work best."}</small>
+          </label>
+        </div>
       </div>
 
       <label>
@@ -337,9 +425,9 @@ function renderBookForm(mode, book = {}) {
       <label>
         Status
         <select name="status" ${disabled}>
-          ${statusOption("unread", "Unread", book.status || "unread")}
-          ${statusOption("reading", "Reading", book.status || "unread")}
-          ${statusOption("read", "Read", book.status || "unread")}
+          ${statusOption("unread", "Unread", status)}
+          ${statusOption("reading", "Reading", status)}
+          ${statusOption("read", "Read", status)}
         </select>
       </label>
 
@@ -363,12 +451,12 @@ function renderBookForm(mode, book = {}) {
       <div class="two-cols">
         <label>
           Start Date
-          <input name="startDate" type="date" max="${today}" value="${escapeAttribute(book.startDate || "")}" ${disabled} />
+          <input name="startDate" data-date-field="startDate" type="${isUnread ? "text" : "date"}" max="${today}" value="${escapeAttribute(startDateValue)}" ${isUnread || isView ? "disabled" : ""} />
         </label>
 
         <label>
           End Date
-          <input name="endDate" type="date" max="${today}" value="${escapeAttribute(book.endDate || "")}" ${disabled} />
+          <input name="endDate" data-date-field="endDate" type="${isUnread ? "text" : "date"}" max="${today}" value="${escapeAttribute(endDateValue)}" ${isUnread || isView ? "disabled" : ""} />
         </label>
       </div>
 
@@ -386,6 +474,77 @@ function renderBookForm(mode, book = {}) {
       </div>
     </form>
   `;
+}
+
+function applyUnreadDateState(form) {
+  if (!form) return;
+
+  const status = form.elements.status?.value || "unread";
+  const startInput = form.elements.startDate;
+  const endInput = form.elements.endDate;
+  const isView = activeMode === "view";
+
+  [startInput, endInput].forEach((input) => {
+    if (!(input instanceof HTMLInputElement)) return;
+
+    if (status === "unread") {
+      input.type = "text";
+      input.value = "N/A";
+      input.disabled = true;
+      input.classList.add("date-na");
+      return;
+    }
+
+    input.type = "date";
+    input.disabled = isView;
+    input.classList.remove("date-na");
+
+    if (input.value === "N/A") {
+      input.value = "";
+    }
+  });
+}
+
+async function handleCoverFile(file, form) {
+  const message = form?.querySelector(".message");
+
+  if (!file.type.startsWith("image/")) {
+    const text = "Please choose an image file for the book cover.";
+    if (message) message.textContent = text;
+    showToast(text, "error");
+    return;
+  }
+
+  const maxBytes = 700 * 1024;
+  if (file.size > maxBytes) {
+    const text = "Cover image is too large. Please use an image under 700 KB.";
+    if (message) message.textContent = text;
+    showToast(text, "error");
+    return;
+  }
+
+  const dataUrl = await readFileAsDataUrl(file);
+  selectedCoverDataUrl = dataUrl;
+
+  if (form) {
+    form.dataset.coverImageName = file.name;
+  }
+
+  const preview = document.querySelector("#cover-preview");
+  if (preview instanceof HTMLImageElement) {
+    preview.src = dataUrl;
+  }
+
+  if (message) message.textContent = "Cover image ready.";
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read the selected cover image."));
+    reader.readAsDataURL(file);
+  });
 }
 
 function validateYearInput(yearInput, message) {
