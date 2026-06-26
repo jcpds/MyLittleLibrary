@@ -121,8 +121,22 @@ function renderStatistics(periodKey) {
   const readingTimes = getReadingTimes(books);
   const averageDays = getAverageDays(readingTimes);
   const averageRating = getAverageRating(books);
+  const startedBooks = getStartedBooksByDate(books);
 
   content.innerHTML = `
+    <section class="statistics-inner-card timeline-card">
+      <div class="timeline-header">
+        <div>
+          <h2>Books Started Over Time</h2>
+          <p class="muted">Includes books marked as Read or Reading, based on start date.</p>
+        </div>
+
+        <strong>${getStartedBooksTotal(startedBooks)} started</strong>
+      </div>
+
+      ${renderStartedBooksGraph(startedBooks)}
+    </section>
+
     <div class="statistics-summary-grid">
       <article class="stat-box">
         <span>Total Books in Period</span>
@@ -173,6 +187,7 @@ function filterBooksByPeriod(books, period) {
   }
 
   const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
   cutoff.setDate(cutoff.getDate() - period.days);
 
   return books.filter((book) => {
@@ -185,7 +200,7 @@ function getBookActivityDate(book) {
   const status = String(book.status || "unread").toLowerCase();
 
   if (status === "read") {
-    return parseDate(book.endDate);
+    return parseDate(book.endDate) || parseDate(book.startDate);
   }
 
   if (status === "reading") {
@@ -215,6 +230,41 @@ function getStatusCounts(books) {
   });
 
   return counts;
+}
+
+function getStartedBooksByDate(books) {
+  const countsByDate = {};
+
+  books.forEach((book) => {
+    const status = String(book.status || "unread").toLowerCase();
+
+    if (status !== "read" && status !== "reading") {
+      return;
+    }
+
+    if (!book.startDate) {
+      return;
+    }
+
+    if (!countsByDate[book.startDate]) {
+      countsByDate[book.startDate] = {
+        date: book.startDate,
+        total: 0
+      };
+    }
+
+    countsByDate[book.startDate].total += 1;
+  });
+
+  return Object.values(countsByDate).sort((first, second) => {
+    return parseDate(first.date) - parseDate(second.date);
+  });
+}
+
+function getStartedBooksTotal(startedBooks) {
+  return startedBooks.reduce((sum, item) => {
+    return sum + item.total;
+  }, 0);
 }
 
 function getRatingCounts(books) {
@@ -312,6 +362,94 @@ function renderRatingBreakdown(counts) {
   `;
 }
 
+function renderStartedBooksGraph(startedBooks) {
+  if (startedBooks.length === 0) {
+    return `
+      <div class="empty-timeline">
+        <p class="muted">No read or reading books with start dates found for this period.</p>
+      </div>
+    `;
+  }
+
+  const graph = buildStartedBooksGraph(startedBooks);
+
+  return `
+    <div class="timeline-graph">
+      <svg class="timeline-svg" viewBox="0 0 760 150" role="img" aria-label="Books started over time">
+        <line class="timeline-axis" x1="32" y1="110" x2="728" y2="110"></line>
+
+        ${graph.linePath ? `<path class="timeline-line" d="${graph.linePath}"></path>` : ""}
+
+        ${graph.points
+          .map((point) => {
+            return `
+              <g>
+                <title>${escapeHtml(point.label)}: ${point.total} started</title>
+                <circle class="timeline-dot" cx="${point.x}" cy="${point.y}" r="5"></circle>
+              </g>
+            `;
+          })
+          .join("")}
+      </svg>
+
+      <div class="timeline-dates">
+        <span>${escapeHtml(graph.startLabel)}</span>
+        <span>${escapeHtml(graph.endLabel)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function buildStartedBooksGraph(startedBooks) {
+  const width = 760;
+  const leftPadding = 32;
+  const rightPadding = 32;
+  const topPadding = 26;
+  const baseline = 110;
+  const chartWidth = width - leftPadding - rightPadding;
+  const maxTotal = Math.max(...startedBooks.map((item) => item.total));
+
+  const points = startedBooks.map((item, index) => {
+    const x = startedBooks.length === 1
+      ? width / 2
+      : leftPadding + (index / (startedBooks.length - 1)) * chartWidth;
+
+    const heightRatio = maxTotal === 0 ? 0 : item.total / maxTotal;
+    const y = baseline - Math.max(10, heightRatio * (baseline - topPadding));
+
+    return {
+      x: Math.round(x),
+      y: Math.round(y),
+      total: item.total,
+      label: formatLongDate(item.date)
+    };
+  });
+
+  if (points.length === 1) {
+    const point = points[0];
+
+    return {
+      points,
+      startLabel: formatShortDate(startedBooks[0].date),
+      endLabel: "Today",
+      linePath: `M ${point.x - 85} ${baseline} L ${point.x} ${point.y} L ${point.x + 85} ${baseline}`
+    };
+  }
+
+  const linePath = points
+    .map((point, index) => {
+      return `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`;
+    })
+    .join(" ");
+
+  return {
+    points,
+    startLabel: formatShortDate(startedBooks[0].date),
+    endLabel: "Today",
+    linePath
+  };
+}
+
 function renderReadingTimeComparison(readingTimes) {
   if (readingTimes.length === 0) {
     return `
@@ -337,6 +475,33 @@ function renderReadingTimeComparison(readingTimes) {
         .join("")}
     </div>
   `;
+}
+
+function formatShortDate(value) {
+  const date = parseDate(value);
+
+  if (!date) {
+    return "No date";
+  }
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric"
+  });
+}
+
+function formatLongDate(value) {
+  const date = parseDate(value);
+
+  if (!date) {
+    return "No date";
+  }
+
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+  });
 }
 
 function parseDate(value) {

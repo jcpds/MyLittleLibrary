@@ -44,6 +44,7 @@
   border-radius: 999px;
   box-shadow: 0 4px 12px rgba(59, 36, 22, 0.08);
   color: var(--brown-dark);
+  font: inherit;
   padding: 0.7rem 0.15rem 0.7rem 0.5rem;
 }
 
@@ -102,6 +103,92 @@
 .statistics-inner-card h2 {
   margin: 0 0 0.85rem;
   font-size: 1.35rem;
+}
+
+.timeline-card {
+  margin-bottom: 1rem;
+}
+
+.timeline-header {
+  align-items: flex-start;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.timeline-header h2,
+.timeline-header p {
+  margin: 0;
+}
+
+.timeline-header p {
+  margin-top: 0.3rem;
+}
+
+.timeline-header strong {
+  background: rgba(255, 250, 242, 0.9);
+  border: 1px solid rgba(216, 162, 74, 0.5);
+  border-radius: 999px;
+  color: var(--brown);
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  white-space: nowrap;
+}
+
+.timeline-graph {
+  background: rgba(255, 253, 248, 0.72);
+  border: 1px solid rgba(59, 36, 22, 0.12);
+  border-radius: 16px;
+  padding: 0.75rem 1rem;
+}
+
+.timeline-svg {
+  display: block;
+  height: 150px;
+  width: 100%;
+}
+
+.timeline-axis {
+  stroke: rgba(59, 36, 22, 0.18);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.timeline-line {
+  fill: none;
+  stroke: var(--brown);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.timeline-dot {
+  fill: var(--paper);
+  stroke: var(--brown-dark);
+  stroke-width: 3;
+}
+
+.timeline-dates {
+  align-items: center;
+  color: var(--brown);
+  display: flex;
+  font-size: 0.85rem;
+  font-weight: 800;
+  justify-content: space-between;
+  margin-top: -0.35rem;
+}
+
+.empty-timeline {
+  align-items: center;
+  background: rgba(255, 253, 248, 0.72);
+  border: 1px solid rgba(59, 36, 22, 0.12);
+  border-radius: 16px;
+  display: flex;
+  justify-content: center;
+  min-height: 110px;
+  padding: 1rem;
+  text-align: center;
 }
 
 .stat-list div,
@@ -171,6 +258,15 @@
     grid-template-columns: 1fr;
   }
 
+  .timeline-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .timeline-header strong {
+    align-self: flex-start;
+  }
+
   .stat-list div,
   .reading-time-item {
     align-items: flex-start;
@@ -195,5 +291,13 @@
   .statistics-filter-row {
     align-items: center;
     flex-direction: row;
+  }
+
+  .timeline-graph {
+    padding: 0.65rem;
+  }
+
+  .timeline-svg {
+    height: 130px;
   }
 }
