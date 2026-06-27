@@ -10,6 +10,14 @@ const PERIODS = {
   all: { label: "All Time", days: null }
 };
 
+const GRAPH = {
+  width: 800,
+  topPadding: 20,
+  floorLine: 100,
+  leftPadding: 0,
+  rightPadding: 0
+};
+
 let allBooks = [];
 
 export async function renderStatisticsPage(container) {
@@ -58,6 +66,8 @@ export async function renderStatisticsPage(container) {
     navigateTo("/library");
   });
 
+  document.getElementById("statistics-content").addEventListener("click", handleTimelineClick);
+
   try {
     allBooks = await getMyBooks();
 
@@ -71,6 +81,61 @@ export async function renderStatisticsPage(container) {
       <p class="statistics-error">Failed to load statistics: ${escapeHtml(error.message)}</p>
     `;
   }
+}
+
+function handleTimelineClick(event) {
+  const content = event.currentTarget;
+  const point = event.target.closest(".timeline-point");
+  const selection = content.querySelector(".timeline-selection");
+
+  if (!selection) {
+    return;
+  }
+
+  if (!point) {
+    clearTimelineSelection(content, selection);
+    return;
+  }
+
+  const wasSelected = point.classList.contains("is-selected");
+
+  content.querySelectorAll(".timeline-point").forEach((otherPoint) => {
+    otherPoint.classList.remove("is-selected");
+  });
+
+  if (wasSelected) {
+    resetTimelineSelection(selection);
+    return;
+  }
+
+  point.classList.add("is-selected");
+  updateTimelineSelection(selection, point.dataset.total, point.dataset.label);
+}
+
+function clearTimelineSelection(content, selection) {
+  content.querySelectorAll(".timeline-point").forEach((point) => {
+    point.classList.remove("is-selected");
+  });
+
+  resetTimelineSelection(selection);
+}
+
+function resetTimelineSelection(selection) {
+  selection.innerHTML = `<span>Select a point</span>`;
+  selection.classList.remove("has-selection");
+}
+
+function updateTimelineSelection(selection, totalValue, label) {
+  const total = Number(totalValue);
+  const word = total === 1 ? "book" : "books";
+
+  selection.innerHTML = `
+    <strong>${total}</strong>
+    <span>${word}</span>
+    <em>${escapeHtml(label)}</em>
+  `;
+
+  selection.classList.add("has-selection");
 }
 
 function renderLoggedOutView(container) {
@@ -121,7 +186,7 @@ function renderStatistics(periodKey) {
   const readingTimes = getReadingTimes(books);
   const averageDays = getAverageDays(readingTimes);
   const averageRating = getAverageRating(books);
-  const startedBooks = getStartedBooksByDate(books);
+  const startedBooks = getStartedBookBuckets(books, periodKey, period);
 
   content.innerHTML = `
     <section class="statistics-inner-card timeline-card">
@@ -232,33 +297,125 @@ function getStatusCounts(books) {
   return counts;
 }
 
-function getStartedBooksByDate(books) {
-  const countsByDate = {};
+function getStartedBookBuckets(books, periodKey, period) {
+  const bucketsByDate = {};
+  const startedDates = getStartedDates(books);
 
-  books.forEach((book) => {
-    const status = String(book.status || "unread").toLowerCase();
+  if (startedDates.length === 0) {
+    return [];
+  }
 
-    if (status !== "read" && status !== "reading") {
-      return;
-    }
+  let currentBucketDate = getBucketInfo(getFirstBucketDate(startedDates, period), periodKey).date;
+  const todayBucketDate = getBucketInfo(new Date(), periodKey).date;
 
-    if (!book.startDate) {
-      return;
-    }
+  while (currentBucketDate <= todayBucketDate) {
+    const bucket = getBucketInfo(currentBucketDate, periodKey);
+    const key = getDateKey(bucket.date);
 
-    if (!countsByDate[book.startDate]) {
-      countsByDate[book.startDate] = {
-        date: book.startDate,
+    bucketsByDate[key] = {
+      date: bucket.date,
+      label: bucket.label,
+      total: 0
+    };
+
+    currentBucketDate = getNextBucketDate(currentBucketDate, periodKey);
+  }
+
+  startedDates.forEach((date) => {
+    const bucket = getBucketInfo(date, periodKey);
+    const key = getDateKey(bucket.date);
+
+    if (!bucketsByDate[key]) {
+      bucketsByDate[key] = {
+        date: bucket.date,
+        label: bucket.label,
         total: 0
       };
     }
 
-    countsByDate[book.startDate].total += 1;
+    bucketsByDate[key].total += 1;
   });
 
-  return Object.values(countsByDate).sort((first, second) => {
-    return parseDate(first.date) - parseDate(second.date);
+  return Object.values(bucketsByDate).sort((first, second) => {
+    return first.date - second.date;
   });
+}
+
+function getStartedDates(books) {
+  return books
+    .map((book) => {
+      const status = String(book.status || "unread").toLowerCase();
+      const date = parseDate(book.startDate);
+
+      if ((status === "read" || status === "reading") && date) {
+        return date;
+      }
+
+      return null;
+    })
+    .filter(Boolean);
+}
+
+function getFirstBucketDate(startedDates, period) {
+  if (period.days === null) {
+    return new Date(Math.min(...startedDates.map((date) => date.getTime())));
+  }
+
+  const firstDate = new Date();
+  firstDate.setHours(0, 0, 0, 0);
+  firstDate.setDate(firstDate.getDate() - period.days);
+
+  return firstDate;
+}
+
+function getBucketInfo(date, periodKey) {
+  let bucketDate;
+  let label;
+
+  if (periodKey === "month") {
+    bucketDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    label = formatLongDate(bucketDate);
+  } else if (periodKey === "threeMonths" || periodKey === "sixMonths") {
+    bucketDate = new Date(date);
+    bucketDate.setDate(bucketDate.getDate() - bucketDate.getDay());
+    bucketDate.setHours(0, 0, 0, 0);
+    label = `Week of ${formatLongDate(bucketDate)}`;
+  } else if (periodKey === "year") {
+    bucketDate = new Date(date.getFullYear(), date.getMonth(), 1);
+    label = bucketDate.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric"
+    });
+  } else {
+    bucketDate = new Date(date.getFullYear(), 0, 1);
+    label = String(date.getFullYear());
+  }
+
+  return { date: bucketDate, label };
+}
+
+function getNextBucketDate(date, periodKey) {
+  const nextDate = new Date(date);
+
+  if (periodKey === "month") {
+    nextDate.setDate(nextDate.getDate() + 1);
+  } else if (periodKey === "threeMonths" || periodKey === "sixMonths") {
+    nextDate.setDate(nextDate.getDate() + 7);
+  } else if (periodKey === "year") {
+    nextDate.setMonth(nextDate.getMonth() + 1);
+  } else {
+    nextDate.setFullYear(nextDate.getFullYear() + 1);
+  }
+
+  return getBucketInfo(nextDate, periodKey).date;
+}
+
+function getDateKey(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("/");
 }
 
 function getStartedBooksTotal(startedBooks) {
@@ -296,7 +453,10 @@ function getAverageRating(books) {
     return null;
   }
 
-  const total = ratings.reduce((sum, rating) => sum + rating, 0);
+  const total = ratings.reduce((sum, rating) => {
+    return sum + rating;
+  }, 0);
+
   return (total / ratings.length).toFixed(1);
 }
 
@@ -318,7 +478,9 @@ function getReadingTimes(books) {
       };
     })
     .filter(Boolean)
-    .sort((first, second) => first.days - second.days);
+    .sort((first, second) => {
+      return first.days - second.days;
+    });
 }
 
 function getDaysBetween(startDate, endDate) {
@@ -331,7 +493,10 @@ function getAverageDays(readingTimes) {
     return null;
   }
 
-  const total = readingTimes.reduce((sum, book) => sum + book.days, 0);
+  const total = readingTimes.reduce((sum, book) => {
+    return sum + book.days;
+  }, 0);
+
   return Math.round(total / readingTimes.length);
 }
 
@@ -372,82 +537,186 @@ function renderStartedBooksGraph(startedBooks) {
   }
 
   const graph = buildStartedBooksGraph(startedBooks);
+  const selectedIndex = getDefaultSelectedPointIndex(graph.points);
+  const selectedPoint = graph.points[selectedIndex];
+  const selectedWord = selectedPoint.total === 1 ? "book" : "books";
 
   return `
     <div class="timeline-graph">
-      <svg class="timeline-svg" viewBox="0 0 760 150" role="img" aria-label="Books started over time">
-        <line class="timeline-axis" x1="32" y1="110" x2="728" y2="110"></line>
+      <svg
+        class="timeline-svg"
+        viewBox="0 0 ${GRAPH.width} 132"
+        role="img"
+        aria-label="Books started over time"
+      >
+        <line
+          class="timeline-axis"
+          x1="0"
+          y1="${GRAPH.floorLine}"
+          x2="${GRAPH.width}"
+          y2="${GRAPH.floorLine}"
+        ></line>
 
+        ${graph.fillPath ? `<path class="timeline-fill" d="${graph.fillPath}"></path>` : ""}
         ${graph.linePath ? `<path class="timeline-line" d="${graph.linePath}"></path>` : ""}
 
         ${graph.points
-          .map((point) => {
+          .map((point, index) => {
+            if (point.isPlaceholder) {
+              return "";
+            }
+
+            const isSelected = index === selectedIndex;
+
             return `
-              <g>
-                <title>${escapeHtml(point.label)}: ${point.total} started</title>
-                <circle class="timeline-dot" cx="${point.x}" cy="${point.y}" r="5"></circle>
+              <g
+                class="timeline-point ${isSelected ? "is-selected" : ""}"
+                data-label="${escapeHtml(point.label)}"
+                data-total="${point.total}"
+              >
+                <circle class="timeline-hit-area" cx="${point.x}" cy="${point.y}" r="18"></circle>
+                <line
+                  class="timeline-focus-line"
+                  x1="${point.x}"
+                  y1="${point.y}"
+                  x2="${point.x}"
+                  y2="${GRAPH.floorLine}"
+                ></line>
+                <circle class="timeline-focus-ring" cx="${point.x}" cy="${point.y}" r="9"></circle>
+                <circle class="timeline-focus-dot" cx="${point.x}" cy="${point.y}" r="4.5"></circle>
               </g>
             `;
           })
           .join("")}
       </svg>
 
-      <div class="timeline-dates">
+      <div class="timeline-footer">
         <span>${escapeHtml(graph.startLabel)}</span>
+
+        <p class="timeline-selection has-selection">
+          <strong>${selectedPoint.total}</strong>
+          <span>${selectedWord}</span>
+          <em>${escapeHtml(selectedPoint.label)}</em>
+        </p>
+
         <span>${escapeHtml(graph.endLabel)}</span>
       </div>
     </div>
   `;
 }
 
+function getDefaultSelectedPointIndex(points) {
+  for (let index = points.length - 1; index >= 0; index -= 1) {
+    if (!points[index].isPlaceholder && points[index].total > 0) {
+      return index;
+    }
+  }
+
+  return points.findIndex((point) => {
+    return !point.isPlaceholder;
+  });
+}
+
 function buildStartedBooksGraph(startedBooks) {
-  const width = 760;
-  const leftPadding = 32;
-  const rightPadding = 32;
-  const topPadding = 26;
-  const baseline = 110;
-  const chartWidth = width - leftPadding - rightPadding;
-  const maxTotal = Math.max(...startedBooks.map((item) => item.total));
+  if (startedBooks.length === 1) {
+    return buildSingleBucketGraph(startedBooks[0]);
+  }
+
+  const chartWidth = GRAPH.width - GRAPH.leftPadding - GRAPH.rightPadding;
+  const maxTotal = Math.max(...startedBooks.map((item) => item.total), 0);
 
   const points = startedBooks.map((item, index) => {
-    const x = startedBooks.length === 1
-      ? width / 2
-      : leftPadding + (index / (startedBooks.length - 1)) * chartWidth;
-
+    const x = GRAPH.leftPadding + (index / (startedBooks.length - 1)) * chartWidth;
     const heightRatio = maxTotal === 0 ? 0 : item.total / maxTotal;
-    const y = baseline - Math.max(10, heightRatio * (baseline - topPadding));
+
+    const y = item.total === 0
+      ? GRAPH.floorLine
+      : GRAPH.floorLine - Math.max(14, heightRatio * (GRAPH.floorLine - GRAPH.topPadding));
 
     return {
       x: Math.round(x),
       y: Math.round(y),
       total: item.total,
-      label: formatLongDate(item.date)
+      label: item.label || formatLongDate(item.date),
+      isPlaceholder: false
     };
   });
 
-  if (points.length === 1) {
-    const point = points[0];
-
-    return {
-      points,
-      startLabel: formatShortDate(startedBooks[0].date),
-      endLabel: "Today",
-      linePath: `M ${point.x - 85} ${baseline} L ${point.x} ${point.y} L ${point.x + 85} ${baseline}`
-    };
-  }
-
-  const linePath = points
-    .map((point, index) => {
-      return `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`;
-    })
-    .join(" ");
+  const linePath = getSmoothPath(points);
+  const firstPoint = points[0];
+  const lastPoint = points[points.length - 1];
 
   return {
     points,
-    startLabel: formatShortDate(startedBooks[0].date),
+    startLabel: startedBooks[0].label || formatShortDate(startedBooks[0].date),
     endLabel: "Today",
-    linePath
+    linePath,
+    fillPath: `${linePath} L ${lastPoint.x} ${GRAPH.floorLine} L ${firstPoint.x} ${GRAPH.floorLine} Z`
   };
+}
+
+function buildSingleBucketGraph(startedBook) {
+  const label = startedBook.label || formatLongDate(startedBook.date);
+
+  const realPoint = {
+    x: Math.round(GRAPH.width / 2),
+    y: GRAPH.topPadding,
+    total: startedBook.total,
+    label,
+    isPlaceholder: false
+  };
+
+  const points = [
+    {
+      x: GRAPH.leftPadding,
+      y: GRAPH.floorLine,
+      total: 0,
+      label,
+      isPlaceholder: true
+    },
+    realPoint,
+    {
+      x: GRAPH.width - GRAPH.rightPadding,
+      y: GRAPH.floorLine,
+      total: 0,
+      label: "Today",
+      isPlaceholder: true
+    }
+  ];
+
+  const linePath = getSmoothPath(points);
+  const firstPoint = points[0];
+  const lastPoint = points[points.length - 1];
+
+  return {
+    points,
+    startLabel: label,
+    endLabel: "Today",
+    linePath,
+    fillPath: `${linePath} L ${lastPoint.x} ${GRAPH.floorLine} L ${firstPoint.x} ${GRAPH.floorLine} Z`
+  };
+}
+
+function getSmoothPath(points) {
+  if (points.length === 0) {
+    return "";
+  }
+
+  if (points.length === 1) {
+    return `M ${points[0].x} ${points[0].y}`;
+  }
+
+  let path = `M ${points[0].x} ${points[0].y}`;
+
+  for (let index = 1; index < points.length; index += 1) {
+    const previous = points[index - 1];
+    const current = points[index];
+    const controlOffset = (current.x - previous.x) * 0.35;
+
+    path += ` C ${previous.x + controlOffset} ${previous.y} ${current.x - controlOffset} ${current.y} ${current.x} ${current.y}`;
+  }
+
+  return path;
 }
 
 function renderReadingTimeComparison(readingTimes) {
