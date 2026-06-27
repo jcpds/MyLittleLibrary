@@ -29,9 +29,30 @@ service cloud.firestore {
     function validDates() {
       return request.resource.data.startDate is string
         && request.resource.data.endDate is string
-        && (request.resource.data.startDate == "" || request.resource.data.startDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
-        && (request.resource.data.endDate == "" || request.resource.data.endDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
-        && (request.resource.data.startDate == "" || request.resource.data.endDate == "" || request.resource.data.startDate <= request.resource.data.endDate);
+        && (
+          (
+            request.resource.data.status == "unread"
+            && request.resource.data.startDate == "N/A"
+            && request.resource.data.endDate == "N/A"
+          )
+          || (
+            request.resource.data.status != "unread"
+            && (request.resource.data.startDate == "" || request.resource.data.startDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
+            && (request.resource.data.endDate == "" || request.resource.data.endDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
+            && (request.resource.data.startDate == "" || request.resource.data.endDate == "" || request.resource.data.startDate <= request.resource.data.endDate)
+          )
+        );
+    }
+
+    function validCoverImage() {
+      return request.resource.data.coverImageDataUrl is string
+        && request.resource.data.coverImageDataUrl.size() <= 1000000
+        && (
+          request.resource.data.coverImageDataUrl == ""
+          || request.resource.data.coverImageDataUrl.matches("^data:image/(png|jpeg|jpg|webp|gif|svg\\+xml);base64,")
+        )
+        && request.resource.data.coverImageName is string
+        && request.resource.data.coverImageName.size() <= 200;
     }
 
     function validBookData(userId) {
@@ -50,6 +71,8 @@ service cloud.firestore {
           "startDate",
           "endDate",
           "color",
+          "coverImageDataUrl",
+          "coverImageName",
           "ownerId",
           "ownerEmail",
           "createdAt",
@@ -76,7 +99,8 @@ service cloud.firestore {
         && validStatus()
         && validRating()
         && validColor()
-        && validDates();
+        && validDates()
+        && validCoverImage();
     }
 
     match /users/{userId} {

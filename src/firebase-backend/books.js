@@ -80,6 +80,9 @@ function cleanBookInput(book) {
 
   const title = String(book.title || "").trim();
   const year = String(book.year || "").trim();
+  const status = book.status || "unread";
+  const startDate = status === "unread" ? "N/A" : String(book.startDate || "").trim();
+  const endDate = status === "unread" ? "N/A" : String(book.endDate || "").trim();
 
   return {
     title,
@@ -90,12 +93,14 @@ function cleanBookInput(book) {
     synopsis: String(book.synopsis || "").trim(),
     tags: String(book.tags || "").trim(),
     genre: BOOK_GENRES.includes(book.genre) ? book.genre : "Other",
-    status: book.status || "unread",
+    status,
     notes: String(book.notes || "").trim(),
     rating,
-    startDate: book.startDate || "",
-    endDate: book.endDate || "",
+    startDate,
+    endDate,
     color: book.color || "#4f46e5",
+    coverImageDataUrl: String(book.coverImageDataUrl || "").trim(),
+    coverImageName: String(book.coverImageName || "").trim(),
   };
 }
 
@@ -141,32 +146,50 @@ function validateBook(cleaned) {
     throw new Error("Rating must be a whole number from 0 to 5.");
   }
 
-  if (cleaned.startDate) {
-    if (!isValidIsoDate(cleaned.startDate)) {
-      throw new Error("Start date must be a valid date.");
+  if (cleaned.status === "unread") {
+    if (cleaned.startDate !== "N/A" || cleaned.endDate !== "N/A") {
+      throw new Error("Unread books must use N/A for start and end dates.");
+    }
+  } else {
+    if (cleaned.startDate) {
+      if (!isValidIsoDate(cleaned.startDate)) {
+        throw new Error("Start date must be a valid date.");
+      }
+
+      if (cleaned.startDate > today) {
+        throw new Error("Start date cannot be in the future.");
+      }
     }
 
-    if (cleaned.startDate > today) {
-      throw new Error("Start date cannot be in the future.");
-    }
-  }
+    if (cleaned.endDate) {
+      if (!isValidIsoDate(cleaned.endDate)) {
+        throw new Error("End date must be a valid date.");
+      }
 
-  if (cleaned.endDate) {
-    if (!isValidIsoDate(cleaned.endDate)) {
-      throw new Error("End date must be a valid date.");
+      if (cleaned.endDate > today) {
+        throw new Error("End date cannot be in the future.");
+      }
     }
 
-    if (cleaned.endDate > today) {
-      throw new Error("End date cannot be in the future.");
+    if (cleaned.startDate && cleaned.endDate && cleaned.startDate > cleaned.endDate) {
+      throw new Error("Start date must be before or the same as end date.");
     }
-  }
-
-  if (cleaned.startDate && cleaned.endDate && cleaned.startDate > cleaned.endDate) {
-    throw new Error("Start date must be before or the same as end date.");
   }
 
   if (!/^#[0-9a-fA-F]{6}$/.test(cleaned.color)) {
     throw new Error("Color must be a valid hex color.");
+  }
+
+  if (cleaned.coverImageDataUrl && !/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/.test(cleaned.coverImageDataUrl)) {
+    throw new Error("Cover image must be a valid image data URL.");
+  }
+
+  if (cleaned.coverImageDataUrl.length > 1000000) {
+    throw new Error("Cover image is too large. Please use an image under 700 KB.");
+  }
+
+  if (cleaned.coverImageName.length > 200) {
+    throw new Error("Cover image file name must be 200 characters or less.");
   }
 }
 
@@ -302,6 +325,8 @@ export function watchMyBooks(callback, errorCallback = console.error) {
         genre: "Other",
         rating: 0,
         year: "",
+        coverImageDataUrl: "",
+        coverImageName: "",
         ...document.data(),
       }));
 
@@ -319,6 +344,8 @@ export async function getMyBooks() {
 
   return snapshot.docs.map((document) => ({
     id: document.id,
+    coverImageDataUrl: "",
+    coverImageName: "",
     ...document.data(),
   }));
 }
