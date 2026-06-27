@@ -19,6 +19,8 @@ const GRAPH = {
 };
 
 let allBooks = [];
+let currentPeriodKey = "month";
+let readingTimeSortOrder = "shortest";
 
 export async function renderStatisticsPage(container) {
   if (!auth.currentUser) {
@@ -66,21 +68,34 @@ export async function renderStatisticsPage(container) {
     navigateTo("/library");
   });
 
-  document.getElementById("statistics-content").addEventListener("click", handleTimelineClick);
+  document.getElementById("statistics-content").addEventListener("click", handleStatisticsClick);
 
   try {
     allBooks = await getMyBooks();
 
-    renderStatistics("month");
+    renderStatistics(currentPeriodKey);
 
     document.getElementById("statistics-period").addEventListener("change", (event) => {
-      renderStatistics(event.target.value);
+      currentPeriodKey = event.target.value;
+      renderStatistics(currentPeriodKey);
     });
   } catch (error) {
     document.getElementById("statistics-content").innerHTML = `
       <p class="statistics-error">Failed to load statistics: ${escapeHtml(error.message)}</p>
     `;
   }
+}
+
+function handleStatisticsClick(event) {
+  const sortButton = event.target.closest("#reading-time-sort-toggle");
+
+  if (sortButton) {
+    readingTimeSortOrder = readingTimeSortOrder === "shortest" ? "longest" : "shortest";
+    renderStatistics(currentPeriodKey);
+    return;
+  }
+
+  handleTimelineClick(event);
 }
 
 function handleTimelineClick(event) {
@@ -184,6 +199,7 @@ function renderStatistics(periodKey) {
   const statusCounts = getStatusCounts(books);
   const ratingCounts = getRatingCounts(books);
   const readingTimes = getReadingTimes(books);
+  const oldestUnreadBooks = getOldestUnreadBooks(books);
   const averageDays = getAverageDays(readingTimes);
   const averageRating = getAverageRating(books);
   const startedBooks = getStartedBookBuckets(books, periodKey, period);
@@ -231,8 +247,20 @@ function renderStatistics(periodKey) {
       </section>
     </div>
 
+    <section class="statistics-inner-card unread-card">
+      <h2>Oldest Unread Books</h2>
+      ${renderOldestUnreadBooks(oldestUnreadBooks)}
+    </section>
+
     <section class="statistics-inner-card">
-      <h2>Reading Time Comparison</h2>
+      <div class="reading-time-header">
+        <h2>Reading Time Comparison</h2>
+
+        <button id="reading-time-sort-toggle" class="reading-time-sort-button" type="button">
+          ${readingTimeSortOrder === "shortest" ? "Longest First" : "Shortest First"}
+        </button>
+      </div>
+
       ${renderReadingTimeComparison(readingTimes)}
     </section>
   `;
@@ -295,6 +323,41 @@ function getStatusCounts(books) {
   });
 
   return counts;
+}
+
+function getOldestUnreadBooks(books) {
+  return books
+    .filter((book) => {
+      const status = String(book.status || "unread").toLowerCase();
+      return status === "unread";
+    })
+    .map((book) => {
+      const addedDate = parseDate(book.createdAt);
+
+      return {
+        title: book.title || "Untitled Book",
+        author: book.author || "Unknown author",
+        addedDate,
+        addedLabel: addedDate ? formatLongDate(addedDate) : "No date found",
+        daysAgo: getDaysAgo(addedDate)
+      };
+    })
+    .sort((first, second) => {
+      if (!first.addedDate && !second.addedDate) {
+        return 0;
+      }
+
+      if (!first.addedDate) {
+        return 1;
+      }
+
+      if (!second.addedDate) {
+        return -1;
+      }
+
+      return first.addedDate - second.addedDate;
+    })
+    .slice(0, 5);
 }
 
 function getStartedBookBuckets(books, periodKey, period) {
@@ -461,7 +524,7 @@ function getAverageRating(books) {
 }
 
 function getReadingTimes(books) {
-  return books
+  const readingTimes = books
     .filter((book) => book.startDate && book.endDate)
     .map((book) => {
       const startDate = parseDate(book.startDate);
@@ -477,15 +540,35 @@ function getReadingTimes(books) {
         days: getDaysBetween(startDate, endDate)
       };
     })
-    .filter(Boolean)
-    .sort((first, second) => {
-      return first.days - second.days;
-    });
+    .filter(Boolean);
+
+  return readingTimes.sort((first, second) => {
+    if (readingTimeSortOrder === "longest") {
+      return second.days - first.days;
+    }
+
+    return first.days - second.days;
+  });
 }
 
 function getDaysBetween(startDate, endDate) {
   const millisecondsPerDay = 1000 * 60 * 60 * 24;
   return Math.max(1, Math.round((endDate - startDate) / millisecondsPerDay));
+}
+
+function getDaysAgo(date) {
+  if (!date) {
+    return null;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const pastDate = new Date(date);
+  pastDate.setHours(0, 0, 0, 0);
+
+  const millisecondsPerDay = 1000 * 60 * 60 * 24;
+  return Math.max(0, Math.round((today - pastDate) / millisecondsPerDay));
 }
 
 function getAverageDays(readingTimes) {
@@ -525,6 +608,49 @@ function renderRatingBreakdown(counts) {
         .join("")}
     </div>
   `;
+}
+
+function renderOldestUnreadBooks(books) {
+  if (books.length === 0) {
+    return `
+      <p class="muted">No unread books found for this period.</p>
+    `;
+  }
+
+  return `
+    <div class="unread-book-list">
+      ${books
+        .map((book) => {
+          return `
+            <article class="unread-book-item">
+              <div>
+                <h3>${escapeHtml(book.title)}</h3>
+                <p class="muted">by ${escapeHtml(book.author)}</p>
+              </div>
+
+              <strong>${getAddedDateText(book)}</strong>
+            </article>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
+function getAddedDateText(book) {
+  if (book.daysAgo === null) {
+    return `Added ${escapeHtml(book.addedLabel)}`;
+  }
+
+  if (book.daysAgo === 0) {
+    return `Added ${escapeHtml(book.addedLabel)}, today`;
+  }
+
+  if (book.daysAgo === 1) {
+    return `Added ${escapeHtml(book.addedLabel)}, 1 day ago`;
+  }
+
+  return `Added ${escapeHtml(book.addedLabel)}, ${book.daysAgo} days ago`;
 }
 
 function renderStartedBooksGraph(startedBooks) {
