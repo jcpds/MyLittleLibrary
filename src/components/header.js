@@ -3,15 +3,12 @@
 //Used by landing.js, login.js, signup.js, and settings.js.
 import "../styles/header.css";
 
-//renderHeader(currentPage)
+//renderHeader(currentPage, userPhotoURL)
 //Builds and returns the header HTML string.
 //Pass the current page name (e.g. "login", "settings") so the matching nav button gets the active style.
 //Defaults to "landing" when no argument is given.
-//CHANGED: The old single gear icon that only linked to /settings has been replaced with a
-//hamburger menu (three-line button) that opens a dropdown. The dropdown gives users access
-//to Customization, Reading Goal, Settings, and Data Analytics all from one place, which is
-//what the product owner requested for a more modern and expandable navigation pattern.
-export function renderHeader(currentPage = "landing") {
+//Pass userPhotoURL to show the user's profile photo to the left of the hamburger menu.
+export function renderHeader(currentPage = "landing", userPhotoURL = null) {
   const sectionLinks = [
     {
       label: "About Us",
@@ -73,6 +70,12 @@ export function renderHeader(currentPage = "landing") {
              the landing page uses Sign Up / Log In as its primary actions instead. */ ""}
         ${!isLanding ? `
           <div class="header-menu-wrapper">
+            <!-- Profile photo circle — always visible on logged-in pages. Shows the user's photo
+                 if they've uploaded one, or a plain tan circle if they haven't.
+                 Clicking it takes the user to Settings where they can upload a photo. -->
+            <button class="header-avatar-btn" data-path="/settings" aria-label="Edit profile photo">
+              ${userPhotoURL ? `<img src="${userPhotoURL.replace(/"/g, "&quot;")}" class="header-avatar" alt="Profile photo" onerror="this.remove();" />` : ""}
+            </button>
             <button class="header-menu-button" aria-label="Open menu" aria-expanded="false" aria-haspopup="true">
               <span class="hamburger-line"></span>
               <span class="hamburger-line"></span>
@@ -82,7 +85,7 @@ export function renderHeader(currentPage = "landing") {
               <button class="header-dropdown-item" data-path="/customization" role="menuitem">Customization</button>
               <button class="header-dropdown-item" data-path="/reading-goal" role="menuitem">Reading Goal</button>
               <button class="header-dropdown-item ${currentPage === "settings" ? "active" : ""}" data-path="/settings" role="menuitem">Settings</button>
-              <button class="header-dropdown-item" data-path="/data-analytics" role="menuitem">Data Analytics</button>
+              <button class="header-dropdown-item ${currentPage === "statistics" ? "active" : ""}" data-path="/statistics" role="menuitem">Statistics</button>
             </div>
           </div>
         ` : ""}

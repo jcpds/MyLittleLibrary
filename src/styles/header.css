@@ -99,6 +99,9 @@
    .header-dropdown is hidden by default and shown only when the .open class is toggled by JS. */
 .header-menu-wrapper {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .header-menu-button {
@@ -166,6 +169,33 @@
 .header-dropdown-item.active {
   color: var(--red-brown);
   background: rgba(143, 43, 43, 0.07);
+}
+
+/* Avatar circle — always visible, links to settings. Tan background acts as placeholder. */
+.header-avatar-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid var(--tan);
+  background: var(--tan);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.header-avatar-btn:hover {
+  border-color: var(--brown);
+  box-shadow: 0 0 0 2px rgba(143, 43, 43, 0.15);
+}
+
+.header-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
 }
 
 @media (max-width: 800px) {

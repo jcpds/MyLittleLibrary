@@ -32,6 +32,9 @@ function renderLibrary(container, user) {
   activeBook = null;
   activeMode = "closed";
   selectedCoverDataUrl = "";
+  // Prefer the locally cached photo (set when the user saves in Settings) over
+  // the Firebase Auth photo, which won't have custom uploads since we store those in Firestore
+  const profilePhoto = localStorage.getItem("mll_profile_photo") || user.photoURL || "";
 
   container.innerHTML = `
     <main class="page-background">
@@ -43,6 +46,7 @@ function renderLibrary(container, user) {
           </div>
           <div class="library-actions-main">
             <button id="statistics-open" class="library-stats-button" type="button">Statistics</button>
+            ${profilePhoto ? `<img src="${profilePhoto.replace(/"/g, "&quot;")}" class="library-avatar" alt="Profile photo" />` : ""}
             <button id="add-book-open" class="darker-button" type="button">Add Book</button>
             <button id="logout" class="lighter-button" type="button">Logout</button>
           </div>

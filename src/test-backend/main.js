@@ -27,7 +27,7 @@ const menuHtml = `
       <button class="tb-dropdown-item" data-nav="/customization">Customization</button>
       <button class="tb-dropdown-item" data-nav="/reading-goal">Reading Goal</button>
       <button class="tb-dropdown-item" data-nav="/settings">Settings</button>
-      <button class="tb-dropdown-item" data-nav="/data-analytics">Data Analytics</button>
+      <button class="tb-dropdown-item" data-nav="/statistics">Statistics</button>
     </div>
   </div>
 `;
@@ -208,6 +208,12 @@ function renderLibrary(user) {
           <p class="muted">Logged in as ${escapeHtml(user.displayName || user.email)}</p>
         </div>
         <div class="topbar-right">
+          <!-- Avatar circle — uses the locally cached photo first (set when the user saves in Settings),
+               falls back to the Firebase Auth photo (e.g. Google profile picture).
+               Clicking it navigates to the Settings page where the user can upload a new photo. -->
+          <button class="tb-avatar-btn" onclick="window.location.href='/settings'" aria-label="Edit profile photo">
+            ${(localStorage.getItem("mll_profile_photo") || user.photoURL) ? `<img src="${(localStorage.getItem("mll_profile_photo") || user.photoURL).replace(/"/g, "&quot;")}" class="tb-avatar" alt="Profile photo" onerror="this.remove();" />` : ""}
+          </button>
           ${menuHtml}
           <button id="logout" class="secondary" type="button">Logout</button>
         </div>
