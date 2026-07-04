@@ -108,7 +108,8 @@
 }
 
 .timeline-card,
-.unread-card {
+.unread-card,
+.reading-time-card {
   margin-bottom: 1rem;
 }
 
@@ -301,7 +302,64 @@
   margin: 0;
 }
 
-.unread-book-item strong {
+.unread-card-header {
+  align-items: flex-start;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.unread-card-header h2,
+.unread-card-header p {
+  margin: 0;
+}
+
+.unread-card-header p {
+  margin-top: 0.3rem;
+}
+
+.unread-card-header strong {
+  background: rgba(255, 250, 242, 0.9);
+  border: 1px solid rgba(216, 162, 74, 0.5);
+  border-radius: 999px;
+  color: var(--brown);
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  white-space: nowrap;
+}
+
+.unread-book-list,
+.reading-time-list {
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+}
+
+.unread-book-list::-webkit-scrollbar,
+.reading-time-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.unread-book-list::-webkit-scrollbar-track,
+.reading-time-list::-webkit-scrollbar-track {
+  background: rgba(59, 36, 22, 0.08);
+  border-radius: 999px;
+}
+
+.unread-book-list::-webkit-scrollbar-thumb,
+.reading-time-list::-webkit-scrollbar-thumb {
+  background: rgba(112, 69, 34, 0.35);
+  border-radius: 999px;
+}
+
+.unread-book-list::-webkit-scrollbar-thumb:hover,
+.reading-time-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(112, 69, 34, 0.55);
+}
+
+.unread-book-item strong,
+.reading-time-item strong {
   color: var(--brown);
   font-size: 0.92rem;
   white-space: nowrap;
@@ -404,12 +462,23 @@
     text-align: center;
   }
 
-  .reading-time-header {
+  .reading-time-header,
+  .unread-card-header {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .unread-book-item strong {
+  .unread-card-header strong {
+    align-self: flex-start;
+  }
+
+  .unread-book-list,
+  .reading-time-list {
+    max-height: 420px;
+  }
+
+  .unread-book-item strong,
+  .reading-time-item strong {
     white-space: normal;
   }
 }
