@@ -199,7 +199,7 @@ function renderStatistics(periodKey) {
   const statusCounts = getStatusCounts(books);
   const ratingCounts = getRatingCounts(books);
   const readingTimes = getReadingTimes(books);
-  const oldestUnreadBooks = getOldestUnreadBooks(books);
+  const unreadBooks = getUnreadBooksByAddedDate(books);
   const averageDays = getAverageDays(readingTimes);
   const averageRating = getAverageRating(books);
   const startedBooks = getStartedBookBuckets(books, periodKey, period);
@@ -248,11 +248,19 @@ function renderStatistics(periodKey) {
     </div>
 
     <section class="statistics-inner-card unread-card">
-      <h2>Oldest Unread Books</h2>
-      ${renderOldestUnreadBooks(oldestUnreadBooks)}
+      <div class="unread-card-header">
+        <div>
+          <h2>Unread Books</h2>
+          <p class="muted">Listed by the order they were added.</p>
+        </div>
+
+        <strong>${unreadBooks.length} unread</strong>
+      </div>
+
+      ${renderUnreadBooks(unreadBooks)}
     </section>
 
-    <section class="statistics-inner-card">
+    <section class="statistics-inner-card reading-time-card">
       <div class="reading-time-header">
         <h2>Reading Time Comparison</h2>
 
@@ -325,7 +333,7 @@ function getStatusCounts(books) {
   return counts;
 }
 
-function getOldestUnreadBooks(books) {
+function getUnreadBooksByAddedDate(books) {
   return books
     .filter((book) => {
       const status = String(book.status || "unread").toLowerCase();
@@ -356,8 +364,7 @@ function getOldestUnreadBooks(books) {
       }
 
       return first.addedDate - second.addedDate;
-    })
-    .slice(0, 5);
+    });
 }
 
 function getStartedBookBuckets(books, periodKey, period) {
@@ -610,7 +617,7 @@ function renderRatingBreakdown(counts) {
   `;
 }
 
-function renderOldestUnreadBooks(books) {
+function renderUnreadBooks(books) {
   if (books.length === 0) {
     return `
       <p class="muted">No unread books found for this period.</p>
