@@ -92,29 +92,110 @@
   white-space: nowrap;
 }
 
-.header-settings-button {
+/* CHANGED: Replaced the .header-settings-button gear icon styles with a hamburger menu and
+   dropdown. The product owner requested a modern dropdown instead of a single gear icon,
+   so users can reach Customization, Reading Goal, Settings, and Data Analytics from one button.
+   .header-menu-wrapper is relative so the absolute-positioned dropdown anchors to it.
+   .header-dropdown is hidden by default and shown only when the .open class is toggled by JS. */
+.header-menu-wrapper {
+  position: relative;
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+
+.header-menu-button {
+  display: flex;
+  flex-direction: column;
   justify-content: center;
+  gap: 5px;
   width: 38px;
   height: 38px;
-  padding: 0;
+  padding: 8px;
   background: transparent;
   border: 2px solid transparent;
-  border-radius: 50%;
+  border-radius: 8px;
   color: var(--brown-dark);
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.header-settings-button:hover {
-  color: var(--red-brown);
+.header-menu-button:hover {
   background: rgba(143, 43, 43, 0.08);
-  border-color: transparent;
 }
 
-.header-settings-button.active {
+.hamburger-line {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 999px;
+}
+
+.header-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  background: var(--paper);
+  border: 2px solid var(--tan);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(59, 36, 22, 0.14);
+  overflow: hidden;
+  z-index: 1001;
+}
+
+.header-dropdown.open {
+  display: block;
+}
+
+.header-dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 12px 18px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--brown-dark);
+  font-weight: 600;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.header-dropdown-item:hover {
+  background: var(--tan);
   color: var(--red-brown);
-  border-color: var(--red-brown);
+}
+
+.header-dropdown-item.active {
+  color: var(--red-brown);
+  background: rgba(143, 43, 43, 0.07);
+}
+
+/* Avatar circle — always visible, links to settings. Tan background acts as placeholder. */
+.header-avatar-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid var(--tan);
+  background: var(--tan);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.header-avatar-btn:hover {
+  border-color: var(--brown);
+  box-shadow: 0 0 0 2px rgba(143, 43, 43, 0.15);
+}
+
+.header-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
 }
 
 @media (max-width: 800px) {

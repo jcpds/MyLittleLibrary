@@ -33,6 +33,15 @@
   justify-content: flex-end;
 }
 
+.library-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--tan);
+  flex-shrink: 0;
+}
+
 .library-card {
   background: var(--paper);
   border: 1px solid rgba(59, 36, 22, 0.14);
