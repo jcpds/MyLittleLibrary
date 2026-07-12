@@ -16,6 +16,7 @@ import { watchAuth } from "../firebase-backend/auth.js";
 // Kept here so teardownWidget() can remove the element and stop the Firestore listener.
 let widgetEl = null;
 let unsubscribeWidget = null;
+let isInitialized = false;
 
 // Returns the start date of the current period based on the timeframe setting.
 // "week" starts on Monday, "month" on the 1st, "year" on January 1st.
@@ -115,6 +116,10 @@ async function setupWidget() {
 // Call once on app startup (in main.js).
 // Watches for login/logout and shows or hides the floating progress widget accordingly.
 export function initReadingGoalProgress() {
+    if (isInitialized) return;
+
+    isInitialized = true;
+
     watchAuth((user) => {
         if (user) setupWidget();
         else teardownWidget();
