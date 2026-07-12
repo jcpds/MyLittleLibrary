@@ -1,5 +1,6 @@
 import { renderHeader, setupHeaderNavigation } from "../components/header.js";
 import { renderFooter } from "../components/footer.js";
+import { renderLandingPreviews } from "../components/landing-previews.js";
 import { auth } from "../firebase-backend/firebase.js";
 
 export function renderLandingPage(container) {
@@ -62,6 +63,8 @@ export function renderLandingPage(container) {
           </div>
         </div>
       </section>
+
+      ${renderLandingPreviews(isAuthenticated)}
 
       <section id="about-section" class="landing-info-section">
         <div class="landing-info-card">
@@ -132,6 +135,7 @@ export function renderLandingPage(container) {
 
   const tryNowButton = document.getElementById("try-now-button");
   const libraryButton = document.getElementById("library-button");
+  const previewSignupButton = document.getElementById("preview-signup-button");
 
   // const testBackendButton = document.getElementById("test-backend-button");
 
@@ -146,6 +150,10 @@ export function renderLandingPage(container) {
 
   libraryButton?.addEventListener("click", () => {
     navigateTo("/library");
+  });
+
+  previewSignupButton?.addEventListener("click", () => {
+    navigateTo("/signup");
   });
 
   /*

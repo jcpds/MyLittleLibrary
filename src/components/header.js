@@ -13,6 +13,10 @@ import { logoutUser } from "../firebase-backend/auth.js";
 export function renderHeader(currentPage = "landing", userPhotoURL = null) {
   const sectionLinks = [
     {
+      label: "Features",
+      sectionId: "features-section"
+    },
+    {
       label: "About Us",
       sectionId: "about-section"
     },
@@ -224,19 +228,19 @@ export function setupHeaderNavigation() {
     });
   });
 
-logoutButton?.addEventListener("click", async () => {
-  const currentPath = window.location.pathname;
-  const destination =
-    currentPath === "/" || currentPath === "/landing"
-      ? "/landing"
-      : "/login";
+  logoutButton?.addEventListener("click", async () => {
+    const currentPath = window.location.pathname;
+    const destination =
+      currentPath === "/" || currentPath === "/landing"
+        ? "/landing"
+        : "/login";
 
-  try {
-    await logoutUser();
-  } finally {
-    window.location.replace(destination);
-  }
-});
+    try {
+      await logoutUser();
+    } finally {
+      window.location.replace(destination);
+    }
+  });
 
   const currentSectionId = window.location.hash.replace("#", "");
 
