@@ -3,6 +3,7 @@
 //Used by landing.js, login.js, signup.js, and settings.js.
 import "../styles/header.css";
 import { auth } from "../firebase-backend/firebase.js";
+import { logoutUser } from "../firebase-backend/auth.js";
 
 //renderHeader(currentPage, userPhotoURL)
 //Builds and returns the header HTML string.
@@ -36,7 +37,6 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
     }
   ];
 
-  const isLanding = currentPage === "landing";
   const isAuthenticated = Boolean(auth.currentUser);
 
   return `
@@ -48,28 +48,19 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
 
       <nav class="header-sections" aria-label="Landing page sections">
         ${sectionLinks.map((link) => {
-    return `
+          return `
             <button class="header-link" data-section-id="${link.sectionId}">
               ${link.label}
             </button>
           `;
-  }).join("")}
+        }).join("")}
       </nav>
 
       <nav class="header-actions" aria-label="Account navigation">
-        ${isLanding && isAuthenticated ? `
-          <button
-            class="header-action-button darker-button"
-            data-path="/library"
-          >
-            Your Library
-          </button>
-        ` : ""}
-
         ${!isAuthenticated ? actionLinks.map((link) => {
-    const activeClass = currentPage === link.page ? "active" : "";
+          const activeClass = currentPage === link.page ? "active" : "";
 
-    return `
+          return `
             <button
               class="header-action-button ${activeClass} ${link.className}"
               data-path="${link.path}"
@@ -77,9 +68,9 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
               ${link.label}
             </button>
           `;
-  }).join("") : ""}
+        }).join("") : ""}
 
-        ${!isLanding && isAuthenticated ? `
+        ${isAuthenticated ? `
           <div class="header-menu-wrapper">
             <button class="header-avatar-btn" data-path="/settings" aria-label="Edit profile photo">
               ${userPhotoURL ? `<img src="${userPhotoURL.replace(/"/g, "&quot;")}" class="header-avatar" alt="Profile photo" onerror="this.remove();" />` : ""}
@@ -92,11 +83,27 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
             </button>
 
             <div class="header-dropdown" role="menu" aria-hidden="true">
-              <button class="header-dropdown-item" data-path="/customization" role="menuitem">
+              <button
+                class="header-dropdown-item"
+                data-path="/library"
+                role="menuitem"
+              >
+                Library
+              </button>
+
+              <button
+                class="header-dropdown-item ${currentPage === "customization" ? "active" : ""}"
+                data-path="/customization"
+                role="menuitem"
+              >
                 Customization
               </button>
 
-              <button class="header-dropdown-item" data-path="/reading-goal" role="menuitem">
+              <button
+                class="header-dropdown-item ${currentPage === "reading-goal" ? "active" : ""}"
+                data-path="/reading-goal"
+                role="menuitem"
+              >
                 Reading Goal
               </button>
 
@@ -114,6 +121,15 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
                 role="menuitem"
               >
                 Statistics
+              </button>
+
+              <button
+                id="header-logout"
+                class="header-dropdown-item"
+                type="button"
+                role="menuitem"
+              >
+                Logout
               </button>
             </div>
           </div>
@@ -138,9 +154,11 @@ export function setupHeaderNavigation() {
   if (menuButton && dropdown) {
     menuButton.addEventListener("click", (e) => {
       e.stopPropagation();
+
       const isOpen = dropdown.classList.toggle("open");
-      menuButton.setAttribute("aria-expanded", isOpen);
-      dropdown.setAttribute("aria-hidden", !isOpen);
+
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      dropdown.setAttribute("aria-hidden", String(!isOpen));
     });
 
     document.addEventListener("click", () => {
@@ -154,6 +172,7 @@ export function setupHeaderNavigation() {
 
   const pageLinks = document.querySelectorAll("[data-path]");
   const sectionLinks = document.querySelectorAll("[data-section-id]");
+  const logoutButton = document.getElementById("header-logout");
 
   function updateActiveSectionLink(sectionId) {
     sectionLinks.forEach((sectionLink) => {
@@ -204,6 +223,20 @@ export function setupHeaderNavigation() {
       window.dispatchEvent(new Event("route-change"));
     });
   });
+
+logoutButton?.addEventListener("click", async () => {
+  const currentPath = window.location.pathname;
+  const destination =
+    currentPath === "/" || currentPath === "/landing"
+      ? "/landing"
+      : "/login";
+
+  try {
+    await logoutUser();
+  } finally {
+    window.location.replace(destination);
+  }
+});
 
   const currentSectionId = window.location.hash.replace("#", "");
 
