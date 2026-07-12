@@ -607,7 +607,7 @@ function renderRatingBreakdown(counts) {
         .map((rating) => {
           return `
             <div>
-              <span>${stars(rating)}</span>
+              <span class="stars">${stars(rating)}</span>
               <strong>${counts[rating]}</strong>
             </div>
           `;
