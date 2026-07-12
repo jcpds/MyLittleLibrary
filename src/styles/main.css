@@ -9,6 +9,8 @@
   --red-brown: #8f2b2b;
   --green: #3f5f3b;
   --gold: #d8a24a;
+  --landing-section-gap: 72px;
+  --landing-card-gap: 32px;
 }
 
 * {
@@ -103,7 +105,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 32px;
+  padding: 48px 32px var(--landing-section-gap);
 }
 
 .landing-hero {
@@ -154,10 +156,14 @@ button {
 
 .landing-info-section {
   width: 100%;
-  padding: 64px 32px;
+  padding: var(--landing-section-gap) 32px 0;
   display: flex;
   justify-content: center;
   scroll-margin-top: 100px;
+}
+
+#faq-section {
+  padding-bottom: var(--landing-section-gap);
 }
 
 .landing-info-card {
@@ -275,6 +281,19 @@ button {
 
   .landing-content h1 {
     font-size: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --landing-section-gap: 52px;
+    --landing-card-gap: 24px;
+  }
+
+  .landing-page,
+  .landing-info-section {
+    padding-right: 20px;
+    padding-left: 20px;
   }
 }
 
@@ -553,4 +572,3 @@ button {
   text-decoration: underline;
   cursor: pointer;
 }
-
