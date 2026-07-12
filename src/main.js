@@ -78,5 +78,6 @@ watchAuth((user) => {
   }
   handleNavigation();
   initNotificationBanner();
-  initReadingGoalProgress();
 });
+
+initReadingGoalProgress();
