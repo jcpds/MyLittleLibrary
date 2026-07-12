@@ -2,6 +2,7 @@
 //Renders the shared site header and sets up its navigation listeners.
 //Used by landing.js, login.js, signup.js, and settings.js.
 import "../styles/header.css";
+import { auth } from "../firebase-backend/firebase.js";
 
 //renderHeader(currentPage, userPhotoURL)
 //Builds and returns the header HTML string.
@@ -36,6 +37,7 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
   ];
 
   const isLanding = currentPage === "landing";
+  const isAuthenticated = Boolean(auth.currentUser);
 
   return `
     <header class="site-header">
@@ -55,37 +57,64 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
       </nav>
 
       <nav class="header-actions" aria-label="Account navigation">
-        ${actionLinks.map((link) => {
+        ${isLanding && isAuthenticated ? `
+          <button
+            class="header-action-button darker-button"
+            data-path="/library"
+          >
+            Your Library
+          </button>
+        ` : ""}
+
+        ${!isAuthenticated ? actionLinks.map((link) => {
     const activeClass = currentPage === link.page ? "active" : "";
 
     return `
-            <button class="header-action-button ${activeClass} ${link.className}" data-path="${link.path}">
+            <button
+              class="header-action-button ${activeClass} ${link.className}"
+              data-path="${link.path}"
+            >
               ${link.label}
             </button>
           `;
-  }).join("")}
-        ${/* CHANGED: Replaced the single gear icon button with a hamburger menu + dropdown.
-             The dropdown holds the four main user destinations: Customization, Reading Goal,
-             Settings, and Data Analytics. Hidden on the landing page (isLanding check) because
-             the landing page uses Sign Up / Log In as its primary actions instead. */ ""}
-        ${!isLanding ? `
+  }).join("") : ""}
+
+        ${!isLanding && isAuthenticated ? `
           <div class="header-menu-wrapper">
-            <!-- Profile photo circle — always visible on logged-in pages. Shows the user's photo
-                 if they've uploaded one, or a plain tan circle if they haven't.
-                 Clicking it takes the user to Settings where they can upload a photo. -->
             <button class="header-avatar-btn" data-path="/settings" aria-label="Edit profile photo">
               ${userPhotoURL ? `<img src="${userPhotoURL.replace(/"/g, "&quot;")}" class="header-avatar" alt="Profile photo" onerror="this.remove();" />` : ""}
             </button>
+
             <button class="header-menu-button" aria-label="Open menu" aria-expanded="false" aria-haspopup="true">
               <span class="hamburger-line"></span>
               <span class="hamburger-line"></span>
               <span class="hamburger-line"></span>
             </button>
+
             <div class="header-dropdown" role="menu" aria-hidden="true">
-              <button class="header-dropdown-item" data-path="/customization" role="menuitem">Customization</button>
-              <button class="header-dropdown-item" data-path="/reading-goal" role="menuitem">Reading Goal</button>
-              <button class="header-dropdown-item ${currentPage === "settings" ? "active" : ""}" data-path="/settings" role="menuitem">Settings</button>
-              <button class="header-dropdown-item ${currentPage === "statistics" ? "active" : ""}" data-path="/statistics" role="menuitem">Statistics</button>
+              <button class="header-dropdown-item" data-path="/customization" role="menuitem">
+                Customization
+              </button>
+
+              <button class="header-dropdown-item" data-path="/reading-goal" role="menuitem">
+                Reading Goal
+              </button>
+
+              <button
+                class="header-dropdown-item ${currentPage === "settings" ? "active" : ""}"
+                data-path="/settings"
+                role="menuitem"
+              >
+                Settings
+              </button>
+
+              <button
+                class="header-dropdown-item ${currentPage === "statistics" ? "active" : ""}"
+                data-path="/statistics"
+                role="menuitem"
+              >
+                Statistics
+              </button>
             </div>
           </div>
         ` : ""}
