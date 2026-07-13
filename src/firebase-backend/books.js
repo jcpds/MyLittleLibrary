@@ -74,15 +74,14 @@ function isValidIsoDate(value) {
 }
 
 function cleanBookInput(book) {
-  const rating = book.rating === "" || book.rating === undefined || book.rating === null
-    ? 0
-    : Number(book.rating);
-
   const title = String(book.title || "").trim();
   const year = String(book.year || "").trim();
   const status = book.status || "unread";
+  const rating = status === "read"
+    ? Number(book.rating || 1)
+    : 0;
   const startDate = status === "unread" ? "N/A" : String(book.startDate || "").trim();
-  const endDate = status === "unread" ? "N/A" : String(book.endDate || "").trim();
+  const endDate = (status === "unread" || status === "reading") ? "N/A" : String(book.endDate || "").trim();
 
   return {
     title,
@@ -143,12 +142,34 @@ function validateBook(cleaned) {
   }
 
   if (!Number.isInteger(cleaned.rating) || cleaned.rating < 0 || cleaned.rating > 5) {
-    throw new Error("Rating must be a whole number from 0 to 5.");
+    throw new Error("Rating must be a whole number from 1 to 5 when the book is marked read.");
+  }
+
+  if (cleaned.status === "read") {
+    if (cleaned.rating < 1 || cleaned.rating > 5) {
+      throw new Error("Read books must have a rating from 1 to 5 stars.");
+    }
+  } else if (cleaned.rating !== 0) {
+    throw new Error("Ratings are only available after a book is marked read.");
   }
 
   if (cleaned.status === "unread") {
     if (cleaned.startDate !== "N/A" || cleaned.endDate !== "N/A") {
       throw new Error("Unread books must use N/A for start and end dates.");
+    }
+  } else if (cleaned.status === "reading") {
+    if (cleaned.endDate !== "N/A") {
+      throw new Error("Books marked reading must use N/A for the end date.");
+    }
+
+    if (cleaned.startDate) {
+      if (!isValidIsoDate(cleaned.startDate)) {
+        throw new Error("Start date must be a valid date.");
+      }
+
+      if (cleaned.startDate > today) {
+        throw new Error("Start date cannot be in the future.");
+      }
     }
   } else {
     if (cleaned.startDate) {

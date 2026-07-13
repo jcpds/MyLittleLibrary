@@ -177,6 +177,10 @@ function renderLibrary(container, user) {
     if (book.status === "unread") {
       book.startDate = "N/A";
       book.endDate = "N/A";
+      book.rating = "0";
+    } else if (book.status === "reading") {
+      book.endDate = "N/A";
+      book.rating = "0";
     }
 
     try {
@@ -215,7 +219,7 @@ function renderLibrary(container, user) {
     const target = event.target;
 
     if (target instanceof HTMLSelectElement && target.name === "status") {
-      applyUnreadDateState(modal.querySelector("#book-form"));
+      applyStatusLockedFields(modal.querySelector("#book-form"));
     }
 
     if (target instanceof HTMLInputElement && target.name === "coverImageFile") {
@@ -356,7 +360,7 @@ function closeModal(container) {
 function initializeModalForm(container) {
   const form = container.querySelector("#book-form");
   if (!form) return;
-  applyUnreadDateState(form);
+  applyStatusLockedFields(form);
 }
 
 function renderBookForm(mode, book = {}) {
@@ -368,8 +372,11 @@ function renderBookForm(mode, book = {}) {
   const title = isAdd ? "Add a Book" : isEdit ? "Edit Book" : "Book Details";
   const status = book.status || "unread";
   const isUnread = status === "unread";
+  const isReading = status === "reading";
   const startDateValue = isUnread ? "N/A" : (book.startDate || "");
-  const endDateValue = isUnread ? "N/A" : (book.endDate || "");
+  const endDateValue = (isUnread || isReading) ? "N/A" : (book.endDate || "");
+  const ratingValue = status === "read" ? Number(book.rating || 1) : 0;
+  const ratingLocked = isView || status !== "read";
   const coverImage = book.coverImageDataUrl || DEFAULT_BOOK_COVER;
 
   return `
@@ -442,14 +449,15 @@ function renderBookForm(mode, book = {}) {
 
       <label>
         Rating
-        <select name="rating" ${disabled}>
-          ${ratingOption(0, "☆☆☆☆☆ - 0 stars", book.rating)}
-          ${ratingOption(1, "★☆☆☆☆ - 1 star", book.rating)}
-          ${ratingOption(2, "★★☆☆☆ - 2 stars", book.rating)}
-          ${ratingOption(3, "★★★☆☆ - 3 stars", book.rating)}
-          ${ratingOption(4, "★★★★☆ - 4 stars", book.rating)}
-          ${ratingOption(5, "★★★★★ - 5 stars", book.rating)}
+        <select name="rating" ${ratingLocked ? "disabled" : ""}>
+          ${status !== "read" ? `<option value="0" selected>Not available until book is marked Read</option>` : ""}
+          ${ratingOption(1, "★☆☆☆☆ - 1 star", ratingValue)}
+          ${ratingOption(2, "★★☆☆☆ - 2 stars", ratingValue)}
+          ${ratingOption(3, "★★★☆☆ - 3 stars", ratingValue)}
+          ${ratingOption(4, "★★★★☆ - 4 stars", ratingValue)}
+          ${ratingOption(5, "★★★★★ - 5 stars", ratingValue)}
         </select>
+        <small class="muted">Rating is available only after the book is marked Read.</small>
       </label>
 
       <div class="two-cols">
@@ -460,7 +468,7 @@ function renderBookForm(mode, book = {}) {
 
         <label>
           End Date
-          <input name="endDate" data-date-field="endDate" type="${isUnread ? "text" : "date"}" max="${today}" value="${escapeAttribute(endDateValue)}" ${isUnread || isView ? "disabled" : ""} />
+          <input name="endDate" data-date-field="endDate" type="${(isUnread || isReading) ? "text" : "date"}" max="${today}" value="${escapeAttribute(endDateValue)}" ${isUnread || isReading || isView ? "disabled" : ""} />
         </label>
       </div>
 
@@ -480,33 +488,52 @@ function renderBookForm(mode, book = {}) {
   `;
 }
 
-function applyUnreadDateState(form) {
+function applyStatusLockedFields(form) {
   if (!form) return;
 
   const status = form.elements.status?.value || "unread";
   const startInput = form.elements.startDate;
   const endInput = form.elements.endDate;
+  const ratingSelect = form.elements.rating;
   const isView = activeMode === "view";
 
-  [startInput, endInput].forEach((input) => {
-    if (!(input instanceof HTMLInputElement)) return;
-
+  if (startInput instanceof HTMLInputElement) {
     if (status === "unread") {
-      input.type = "text";
-      input.value = "N/A";
-      input.disabled = true;
-      input.classList.add("date-na");
-      return;
+      startInput.type = "text";
+      startInput.value = "N/A";
+      startInput.disabled = true;
+      startInput.classList.add("date-na");
+    } else {
+      startInput.type = "date";
+      startInput.disabled = isView;
+      startInput.classList.remove("date-na");
+      if (startInput.value === "N/A") startInput.value = "";
     }
+  }
 
-    input.type = "date";
-    input.disabled = isView;
-    input.classList.remove("date-na");
-
-    if (input.value === "N/A") {
-      input.value = "";
+  if (endInput instanceof HTMLInputElement) {
+    if (status === "unread" || status === "reading") {
+      endInput.type = "text";
+      endInput.value = "N/A";
+      endInput.disabled = true;
+      endInput.classList.add("date-na");
+    } else {
+      endInput.type = "date";
+      endInput.disabled = isView;
+      endInput.classList.remove("date-na");
+      if (endInput.value === "N/A") endInput.value = "";
     }
-  });
+  }
+
+  if (ratingSelect instanceof HTMLSelectElement) {
+    if (status !== "read") {
+      ratingSelect.value = "0";
+      ratingSelect.disabled = true;
+    } else {
+      if (ratingSelect.value === "0") ratingSelect.value = "1";
+      ratingSelect.disabled = isView;
+    }
+  }
 }
 
 async function handleCoverFile(file, form) {
@@ -568,11 +595,12 @@ function validateYearInput(yearInput, message) {
 
 function stars(rating) {
   const value = Number(rating || 0);
+  if (value < 1) return "Not rated";
   return "★".repeat(value) + "☆".repeat(5 - value);
 }
 
-function ratingOption(value, label, selectedRating = 0) {
-  const selected = Number(selectedRating || 0) === value ? "selected" : "";
+function ratingOption(value, label, selectedRating = 1) {
+  const selected = Number(selectedRating || 1) === value ? "selected" : "";
   return `<option value="${value}" ${selected}>${label}</option>`;
 }
 

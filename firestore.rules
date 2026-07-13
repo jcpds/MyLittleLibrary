@@ -17,8 +17,13 @@ service cloud.firestore {
 
     function validRating() {
       return request.resource.data.rating is int
-        && request.resource.data.rating >= 0
-        && request.resource.data.rating <= 5;
+        && (
+          (request.resource.data.status == "read"
+            && request.resource.data.rating >= 1
+            && request.resource.data.rating <= 5)
+          || (request.resource.data.status != "read"
+            && request.resource.data.rating == 0)
+        );
     }
 
     function validColor() {
@@ -36,7 +41,12 @@ service cloud.firestore {
             && request.resource.data.endDate == "N/A"
           )
           || (
-            request.resource.data.status != "unread"
+            request.resource.data.status == "reading"
+            && (request.resource.data.startDate == "" || request.resource.data.startDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
+            && request.resource.data.endDate == "N/A"
+          )
+          || (
+            request.resource.data.status == "read"
             && (request.resource.data.startDate == "" || request.resource.data.startDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
             && (request.resource.data.endDate == "" || request.resource.data.endDate.matches("^\\d{4}-\\d{2}-\\d{2}$"))
             && (request.resource.data.startDate == "" || request.resource.data.endDate == "" || request.resource.data.startDate <= request.resource.data.endDate)
@@ -108,7 +118,8 @@ service cloud.firestore {
 
       match /books/{bookId} {
         allow read, delete: if isOwner(userId);
-        allow create, update: if isOwner(userId) && validBookData(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.ownerId == userId;
       }
 
       match /bookKeys/{bookKeyId} {
