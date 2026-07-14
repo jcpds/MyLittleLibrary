@@ -18,7 +18,7 @@ export async function renderSettingsPage(container)
             ${renderHeader("settings")}
             <section class="settings-page">
                 <p class="settings-error">You must be logged in to view settings</p>
-                <button id="go-to-login" class="primary-button">Go to Login</button>
+                <button id="go-to-login" class="darker-button">Go to Login</button>
             </section>
         </main>
         `;
@@ -100,7 +100,7 @@ export async function renderSettingsPage(container)
             </div>
           </fieldset>
 
-          <button type="submit" class="primary-button">Save Settings</button>
+          <button type="submit" class="darker-button">Save Settings</button>
           <p id="settings-message" class="settings-message"></p>
         </form>
       </section>

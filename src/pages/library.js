@@ -28,12 +28,25 @@ export function renderLibraryPage(container) {
   });
 }
 
+function closeLibraryDropdown(event) {
+  const menuWrapper = document.querySelector(".library-menu-wrapper");
+  const menuButton = document.querySelector("#library-menu-button");
+  const dropdown = document.querySelector("#library-dropdown");
+
+  if (!menuWrapper || !menuButton || !dropdown || menuWrapper.contains(event.target)) {
+    return;
+  }
+
+  dropdown.classList.remove("open");
+  dropdown.setAttribute("aria-hidden", "true");
+  menuButton.setAttribute("aria-expanded", "false");
+}
+
 function renderLibrary(container, user) {
   activeBook = null;
   activeMode = "closed";
   selectedCoverDataUrl = "";
-  // Prefer the locally cached photo (set when the user saves in Settings) over
-  // the Firebase Auth photo, which won't have custom uploads since we store those in Firestore
+
   const profilePhoto = localStorage.getItem("mll_profile_photo") || user.photoURL || "";
 
   container.innerHTML = `
@@ -44,11 +57,62 @@ function renderLibrary(container, user) {
             <h1>My Little Library</h1>
             <p class="muted">Logged in as ${escapeHtml(user.displayName || user.email)}</p>
           </div>
+
           <div class="library-actions-main">
-            <button id="statistics-open" class="library-stats-button" type="button">Statistics</button>
-            ${profilePhoto ? `<img src="${profilePhoto.replace(/"/g, "&quot;")}" class="library-avatar" alt="Profile photo" />` : ""}
             <button id="add-book-open" class="darker-button" type="button">Add Book</button>
-            <button id="logout" class="lighter-button" type="button">Logout</button>
+
+            <button
+              id="profile-settings"
+              class="library-avatar-button"
+              type="button"
+              aria-label="Edit profile photo"
+            >
+              ${profilePhoto
+                ? `<img src="${profilePhoto.replace(/"/g, "&quot;")}" class="library-avatar" alt="Profile photo" />`
+                : ""}
+            </button>
+
+            <div class="library-menu-wrapper">
+              <button
+                id="library-menu-button"
+                class="library-menu-button"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-haspopup="true"
+              >
+                <span class="library-menu-line"></span>
+                <span class="library-menu-line"></span>
+                <span class="library-menu-line"></span>
+              </button>
+
+              <div
+                id="library-dropdown"
+                class="library-dropdown"
+                role="menu"
+                aria-hidden="true"
+              >
+                <button type="button" data-library-path="/customization" role="menuitem">
+                  Customization
+                </button>
+
+                <button type="button" data-library-path="/reading-goal" role="menuitem">
+                  Reading Goal
+                </button>
+
+                <button type="button" data-library-path="/settings" role="menuitem">
+                  Settings
+                </button>
+
+                <button type="button" data-library-path="/statistics" role="menuitem">
+                  Statistics
+                </button>
+
+                <button id="logout" type="button" role="menuitem">
+                  Logout
+                </button>
+              </div>
+            </div>
           </div>
         </header>
 
@@ -72,16 +136,39 @@ function renderLibrary(container, user) {
     </main>
   `;
 
-  const statisticsButton = container.querySelector("#statistics-open");
   const addBookButton = container.querySelector("#add-book-open");
+  const profileSettingsButton = container.querySelector("#profile-settings");
+  const menuButton = container.querySelector("#library-menu-button");
+  const dropdown = container.querySelector("#library-dropdown");
   const logoutButton = container.querySelector("#logout");
   const bookList = container.querySelector("#book-list");
   const modal = container.querySelector("#book-modal");
   const backdrop = container.querySelector("#book-modal-backdrop");
 
-  statisticsButton.addEventListener("click", () => { navigateTo("/statistics")});
   addBookButton.addEventListener("click", () => openAddModal(container));
+  profileSettingsButton.addEventListener("click", () => navigateTo("/settings"));
   backdrop.addEventListener("click", () => closeModal(container));
+  menuButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    const isOpen = dropdown.classList.toggle("open");
+
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    dropdown.setAttribute("aria-hidden", String(!isOpen));
+  });
+
+  dropdown.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    const navigationButton = event.target.closest("[data-library-path]");
+
+    if (navigationButton) {
+      navigateTo(navigationButton.dataset.libraryPath);
+    }
+  });
+
+  document.removeEventListener("click", closeLibraryDropdown);
+  document.addEventListener("click", closeLibraryDropdown);
 
   logoutButton.addEventListener("click", async () => {
     if (unsubscribeBooks) {
@@ -231,7 +318,10 @@ function renderLibrary(container, user) {
   });
 
   modal.addEventListener("dragover", (event) => {
-    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    const dropZone = event.target instanceof HTMLElement
+      ? event.target.closest(".cover-drop-zone")
+      : null;
+
     if (dropZone) {
       event.preventDefault();
       dropZone.classList.add("is-dragging");
@@ -239,14 +329,20 @@ function renderLibrary(container, user) {
   });
 
   modal.addEventListener("dragleave", (event) => {
-    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    const dropZone = event.target instanceof HTMLElement
+      ? event.target.closest(".cover-drop-zone")
+      : null;
+
     if (dropZone) {
       dropZone.classList.remove("is-dragging");
     }
   });
 
   modal.addEventListener("drop", (event) => {
-    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    const dropZone = event.target instanceof HTMLElement
+      ? event.target.closest(".cover-drop-zone")
+      : null;
+
     if (!dropZone) {
       return;
     }

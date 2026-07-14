@@ -18,7 +18,7 @@ export async function renderCustomizationPage(container) {
             ${renderHeader("customization", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL)}
             <section class="settings-page">
                 <p class="settings-error">You must be logged in to view customization</p>
-                <button id="go-to-login" class="primary-button">Go to Login</button>
+                <button id="go-to-login" class="darker-button">Go to Login</button>
             </section>
         </main>
         `;

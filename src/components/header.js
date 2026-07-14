@@ -2,6 +2,8 @@
 //Renders the shared site header and sets up its navigation listeners.
 //Used by landing.js, login.js, signup.js, and settings.js.
 import "../styles/header.css";
+import { auth } from "../firebase-backend/firebase.js";
+import { logoutUser } from "../firebase-backend/auth.js";
 
 //renderHeader(currentPage, userPhotoURL)
 //Builds and returns the header HTML string.
@@ -10,6 +12,10 @@ import "../styles/header.css";
 //Pass userPhotoURL to show the user's profile photo to the left of the hamburger menu.
 export function renderHeader(currentPage = "landing", userPhotoURL = null) {
   const sectionLinks = [
+    {
+      label: "Features",
+      sectionId: "features-section"
+    },
     {
       label: "About Us",
       sectionId: "about-section"
@@ -35,7 +41,7 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
     }
   ];
 
-  const isLanding = currentPage === "landing";
+  const isAuthenticated = Boolean(auth.currentUser);
 
   return `
     <header class="site-header">
@@ -46,46 +52,89 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
 
       <nav class="header-sections" aria-label="Landing page sections">
         ${sectionLinks.map((link) => {
-    return `
+          return `
             <button class="header-link" data-section-id="${link.sectionId}">
               ${link.label}
             </button>
           `;
-  }).join("")}
+        }).join("")}
       </nav>
 
       <nav class="header-actions" aria-label="Account navigation">
-        ${actionLinks.map((link) => {
-    const activeClass = currentPage === link.page ? "active" : "";
+        ${!isAuthenticated ? actionLinks.map((link) => {
+          const activeClass = currentPage === link.page ? "active" : "";
 
-    return `
-            <button class="header-action-button ${activeClass} ${link.className}" data-path="${link.path}">
+          return `
+            <button
+              class="header-action-button ${activeClass} ${link.className}"
+              data-path="${link.path}"
+            >
               ${link.label}
             </button>
           `;
-  }).join("")}
-        ${/* CHANGED: Replaced the single gear icon button with a hamburger menu + dropdown.
-             The dropdown holds the four main user destinations: Customization, Reading Goal,
-             Settings, and Data Analytics. Hidden on the landing page (isLanding check) because
-             the landing page uses Sign Up / Log In as its primary actions instead. */ ""}
-        ${!isLanding ? `
+        }).join("") : ""}
+
+        ${isAuthenticated ? `
           <div class="header-menu-wrapper">
-            <!-- Profile photo circle — always visible on logged-in pages. Shows the user's photo
-                 if they've uploaded one, or a plain tan circle if they haven't.
-                 Clicking it takes the user to Settings where they can upload a photo. -->
             <button class="header-avatar-btn" data-path="/settings" aria-label="Edit profile photo">
               ${userPhotoURL ? `<img src="${userPhotoURL.replace(/"/g, "&quot;")}" class="header-avatar" alt="Profile photo" onerror="this.remove();" />` : ""}
             </button>
+
             <button class="header-menu-button" aria-label="Open menu" aria-expanded="false" aria-haspopup="true">
               <span class="hamburger-line"></span>
               <span class="hamburger-line"></span>
               <span class="hamburger-line"></span>
             </button>
+
             <div class="header-dropdown" role="menu" aria-hidden="true">
-              <button class="header-dropdown-item" data-path="/customization" role="menuitem">Customization</button>
-              <button class="header-dropdown-item" data-path="/reading-goal" role="menuitem">Reading Goal</button>
-              <button class="header-dropdown-item ${currentPage === "settings" ? "active" : ""}" data-path="/settings" role="menuitem">Settings</button>
-              <button class="header-dropdown-item ${currentPage === "statistics" ? "active" : ""}" data-path="/statistics" role="menuitem">Statistics</button>
+              <button
+                class="header-dropdown-item"
+                data-path="/library"
+                role="menuitem"
+              >
+                Library
+              </button>
+
+              <button
+                class="header-dropdown-item ${currentPage === "customization" ? "active" : ""}"
+                data-path="/customization"
+                role="menuitem"
+              >
+                Customization
+              </button>
+
+              <button
+                class="header-dropdown-item ${currentPage === "reading-goal" ? "active" : ""}"
+                data-path="/reading-goal"
+                role="menuitem"
+              >
+                Reading Goal
+              </button>
+
+              <button
+                class="header-dropdown-item ${currentPage === "settings" ? "active" : ""}"
+                data-path="/settings"
+                role="menuitem"
+              >
+                Settings
+              </button>
+
+              <button
+                class="header-dropdown-item ${currentPage === "statistics" ? "active" : ""}"
+                data-path="/statistics"
+                role="menuitem"
+              >
+                Statistics
+              </button>
+
+              <button
+                id="header-logout"
+                class="header-dropdown-item"
+                type="button"
+                role="menuitem"
+              >
+                Logout
+              </button>
             </div>
           </div>
         ` : ""}
@@ -109,9 +158,11 @@ export function setupHeaderNavigation() {
   if (menuButton && dropdown) {
     menuButton.addEventListener("click", (e) => {
       e.stopPropagation();
+
       const isOpen = dropdown.classList.toggle("open");
-      menuButton.setAttribute("aria-expanded", isOpen);
-      dropdown.setAttribute("aria-hidden", !isOpen);
+
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      dropdown.setAttribute("aria-hidden", String(!isOpen));
     });
 
     document.addEventListener("click", () => {
@@ -125,6 +176,7 @@ export function setupHeaderNavigation() {
 
   const pageLinks = document.querySelectorAll("[data-path]");
   const sectionLinks = document.querySelectorAll("[data-section-id]");
+  const logoutButton = document.getElementById("header-logout");
 
   function updateActiveSectionLink(sectionId) {
     sectionLinks.forEach((sectionLink) => {
@@ -174,6 +226,20 @@ export function setupHeaderNavigation() {
 
       window.dispatchEvent(new Event("route-change"));
     });
+  });
+
+  logoutButton?.addEventListener("click", async () => {
+    const currentPath = window.location.pathname;
+    const destination =
+      currentPath === "/" || currentPath === "/landing"
+        ? "/landing"
+        : "/login";
+
+    try {
+      await logoutUser();
+    } finally {
+      window.location.replace(destination);
+    }
   });
 
   const currentSectionId = window.location.hash.replace("#", "");

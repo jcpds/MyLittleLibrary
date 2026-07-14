@@ -1,10 +1,19 @@
 import { renderHeader, setupHeaderNavigation } from "../components/header.js";
 import { renderFooter } from "../components/footer.js";
+import { renderLandingPreviews } from "../components/landing-previews.js";
+import { auth } from "../firebase-backend/firebase.js";
 
 export function renderLandingPage(container) {
+  const isAuthenticated = Boolean(auth.currentUser);
+
+  const profilePhoto =
+    localStorage.getItem("mll_profile_photo") ||
+    auth.currentUser?.photoURL ||
+    "";
+
   container.innerHTML = `
     <main class="page-background">
-    	${renderHeader()}
+      ${renderHeader("landing", profilePhoto)}
     	
       <section class="landing-page">
         <div class="landing-hero">
@@ -20,9 +29,21 @@ export function renderLandingPage(container) {
             </p>
 
             <div class="landing-actions">
-              <button id="signup-button" class="darker-button">Sign Up</button>
-              <button id="login-button" class="lighter-button">Log In</button>
-              <button id="test-backend-button" class="lighter-button">Test Backend</button>
+              ${isAuthenticated ? `
+                <button id="library-button" class="darker-button">
+                  Open Your Library
+                </button>
+              ` : `
+                <button id="try-now-button" class="darker-button">
+                  Get Started
+                </button>
+              `}
+
+              <!--
+              <button id="test-backend-button" class="lighter-button">
+                Test Backend
+              </button>
+              -->
             </div>
           </div>
 
@@ -36,11 +57,14 @@ export function renderLandingPage(container) {
                 <span class="book book-red medium"></span>
                 <span class="book book-gold short"></span>
               </div>
+
               <div class="shelf-board"></div>
             </div>
           </div>
         </div>
       </section>
+
+      ${renderLandingPreviews(isAuthenticated)}
 
       <section id="about-section" class="landing-info-section">
         <div class="landing-info-card">
@@ -69,6 +93,7 @@ export function renderLandingPage(container) {
 
           <div class="faq-item">
             <h3>What can I track?</h3>
+
             <p>
               You can track books, notes, reviews, reading dates, tags, and reading status.
             </p>
@@ -76,6 +101,7 @@ export function renderLandingPage(container) {
 
           <div class="faq-item">
             <h3>Do I need an account?</h3>
+
             <p>
               Yes. Creating an account keeps your library connected to your personal profile.
             </p>
@@ -83,6 +109,7 @@ export function renderLandingPage(container) {
 
           <div class="faq-item">
             <h3>Can I customize my library?</h3>
+
             <p>
               The goal is to let users personalize their digital library experience.
             </p>
@@ -106,24 +133,32 @@ export function renderLandingPage(container) {
     }
   }
 
-  const signupButton = document.getElementById('signup-button');
-  const loginButton = document.getElementById('login-button');
-  const testBackendButton = document.getElementById('test-backend-button');
+  const tryNowButton = document.getElementById("try-now-button");
+  const libraryButton = document.getElementById("library-button");
+  const previewSignupButton = document.getElementById("preview-signup-button");
+
+  // const testBackendButton = document.getElementById("test-backend-button");
 
   function navigateTo(path) {
-    window.history.pushState({}, '', path);
-    window.dispatchEvent(new Event('route-change'));
+    window.history.pushState({}, "", path);
+    window.dispatchEvent(new Event("route-change"));
   }
 
-  signupButton.addEventListener('click', () => {
-    navigateTo('/signup');
+  tryNowButton?.addEventListener("click", () => {
+    navigateTo("/signup");
   });
 
-  loginButton.addEventListener('click', () => {
-    navigateTo('/login');
+  libraryButton?.addEventListener("click", () => {
+    navigateTo("/library");
   });
 
-  testBackendButton.addEventListener('click', () => {
-    window.location.href = '/test-backend/';
+  previewSignupButton?.addEventListener("click", () => {
+    navigateTo("/signup");
   });
+
+  /*
+  testBackendButton?.addEventListener("click", () => {
+    window.location.href = "/test-backend/";
+  });
+  */
 }
