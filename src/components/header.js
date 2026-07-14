@@ -3,12 +3,45 @@
 //Used by landing.js, login.js, signup.js, and settings.js.
 import "../styles/header.css";
 
-//renderHeader(currentPage, userPhotoURL)
+function escapeHtml(value) {
+  return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+//renderHeader(currentPage, userPhotoURL, userName)
 //Builds and returns the header HTML string.
-//Pass the current page name (e.g. "login", "settings") so the matching nav button gets the active style.
-//Defaults to "landing" when no argument is given.
-//Pass userPhotoURL to show the user's profile photo to the left of the hamburger menu.
-export function renderHeader(currentPage = "landing", userPhotoURL = null) {
+//Pass currentPage so the matching dropdown item gets the active style.
+//Pass userPhotoURL to show the user's photo. Pass userName to render the logged-in
+//topbar style (matching the library page) instead of the landing/auth header style.
+export function renderHeader(currentPage = "landing", userPhotoURL = null, userName = null) {
+  // Logged-in pages use the same large-title topbar as the library page
+  if (userName !== null) {
+    const photo = userPhotoURL ? userPhotoURL.replace(/"/g, "&quot;") : null;
+    return `
+      <header class="loggedin-topbar">
+        <button class="loggedin-brand" data-path="/library" aria-label="Go to library">
+          <h1>My Little Library</h1>
+          <p class="muted">Logged in as ${escapeHtml(userName)}</p>
+        </button>
+        <div class="loggedin-actions">
+          ${photo ? `<img src="${photo}" class="loggedin-avatar" alt="Profile photo" onerror="this.remove();" />` : ""}
+          <div class="header-menu-wrapper">
+            <button class="header-menu-button" aria-label="Open menu" aria-expanded="false" aria-haspopup="true">
+              <span class="hamburger-line"></span>
+              <span class="hamburger-line"></span>
+              <span class="hamburger-line"></span>
+            </button>
+            <div class="header-dropdown" role="menu" aria-hidden="true">
+              <button class="header-dropdown-item ${currentPage === "customization" ? "active" : ""}" data-path="/customization" role="menuitem">Customization</button>
+              <button class="header-dropdown-item ${currentPage === "reading-goal" ? "active" : ""}" data-path="/reading-goal" role="menuitem">Reading Goal</button>
+              <button class="header-dropdown-item ${currentPage === "settings" ? "active" : ""}" data-path="/settings" role="menuitem">Settings</button>
+              <button class="header-dropdown-item ${currentPage === "statistics" ? "active" : ""}" data-path="/statistics" role="menuitem">Statistics</button>
+            </div>
+          </div>
+        </div>
+      </header>
+    `;
+  }
+
   const sectionLinks = [
     {
       label: "About Us",
@@ -37,9 +70,13 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
 
   const isLanding = currentPage === "landing";
 
+  // Logged-in pages go back to the library; pre-auth pages go back to landing
+  const loggedInPages = ["settings", "customization", "reading-goal", "statistics", "library"];
+  const homePath = loggedInPages.includes(currentPage) ? "/library" : "/landing";
+
   return `
     <header class="site-header">
-      <button class="header-brand" data-path="/landing" aria-label="Go to landing page">
+      <button class="header-brand" data-path="${homePath}" aria-label="${homePath === "/library" ? "Go to library" : "Go to landing page"}">
         <span class="header-brand-book" aria-hidden="true"></span>
         <span class="header-brand-text">My Little Library</span>
       </button>
@@ -68,7 +105,7 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
              The dropdown holds the four main user destinations: Customization, Reading Goal,
              Settings, and Data Analytics. Hidden on the landing page (isLanding check) because
              the landing page uses Sign Up / Log In as its primary actions instead. */ ""}
-        ${!isLanding ? `
+        ${!isLanding && currentPage !== "login" && currentPage !== "signup" ? `
           <div class="header-menu-wrapper">
             <!-- Profile photo circle — always visible on logged-in pages. Shows the user's photo
                  if they've uploaded one, or a plain tan circle if they haven't.

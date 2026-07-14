@@ -6,6 +6,11 @@
     <title>Backend Test - My Little Library</title>
   </head>
   <body>
+    <!-- Apply the saved theme before anything renders to prevent a flash of the wrong theme -->
+    <script>
+      const t = localStorage.getItem("mll_theme");
+      if (t) document.documentElement.setAttribute("data-theme", t);
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/test-backend/main.js"></script>
   </body>

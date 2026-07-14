@@ -45,10 +45,18 @@ function renderLibrary(container, user) {
             <p class="muted">Logged in as ${escapeHtml(user.displayName || user.email)}</p>
           </div>
           <div class="library-actions-main">
-            <button id="statistics-open" class="library-stats-button" type="button">Statistics</button>
-            ${profilePhoto ? `<img src="${profilePhoto.replace(/"/g, "&quot;")}" class="library-avatar" alt="Profile photo" />` : ""}
             <button id="add-book-open" class="darker-button" type="button">Add Book</button>
-            <button id="logout" class="lighter-button" type="button">Logout</button>
+            ${profilePhoto ? `<img src="${profilePhoto.replace(/"/g, "&quot;")}" class="library-avatar" alt="Profile photo" />` : ""}
+            <div class="library-menu-wrapper">
+              <button id="library-menu-btn" class="lighter-button library-menu-btn" aria-label="Open menu" aria-expanded="false" aria-haspopup="true">☰</button>
+              <div id="library-dropdown" class="library-dropdown" role="menu" aria-hidden="true">
+                <button class="library-dropdown-item" data-nav="/customization" role="menuitem">Customization</button>
+                <button class="library-dropdown-item" data-nav="/reading-goal" role="menuitem">Reading Goal</button>
+                <button class="library-dropdown-item" data-nav="/settings" role="menuitem">Settings</button>
+                <button class="library-dropdown-item" data-nav="/statistics" role="menuitem">Statistics</button>
+                <button class="library-dropdown-item" id="logout" role="menuitem">Logout</button>
+              </div>
+            </div>
           </div>
         </header>
 
@@ -72,16 +80,33 @@ function renderLibrary(container, user) {
     </main>
   `;
 
-  const statisticsButton = container.querySelector("#statistics-open");
   const addBookButton = container.querySelector("#add-book-open");
   const logoutButton = container.querySelector("#logout");
   const bookList = container.querySelector("#book-list");
   const modal = container.querySelector("#book-modal");
   const backdrop = container.querySelector("#book-modal-backdrop");
 
-  statisticsButton.addEventListener("click", () => { navigateTo("/statistics")});
   addBookButton.addEventListener("click", () => openAddModal(container));
   backdrop.addEventListener("click", () => closeModal(container));
+
+  const menuBtn = container.querySelector("#library-menu-btn");
+  const dropdown = container.querySelector("#library-dropdown");
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = dropdown.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", isOpen);
+    dropdown.setAttribute("aria-hidden", !isOpen);
+  });
+  document.addEventListener("click", () => {
+    if (dropdown.classList.contains("open")) {
+      dropdown.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+  container.querySelectorAll(".library-dropdown-item").forEach((item) => {
+    item.addEventListener("click", () => navigateTo(item.dataset.nav));
+  });
 
   logoutButton.addEventListener("click", async () => {
     if (unsubscribeBooks) {

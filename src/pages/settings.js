@@ -15,7 +15,7 @@ export async function renderSettingsPage(container)
     {
         container.innerHTML = `
         <main class="page-background">
-            ${renderHeader("settings")}
+            ${renderHeader("settings", null, auth.currentUser?.displayName || auth.currentUser?.email || "")}
             <section class="settings-page">
                 <p class="settings-error">You must be logged in to view settings</p>
                 <button id="go-to-login" class="primary-button">Go to Login</button>
@@ -39,7 +39,7 @@ export async function renderSettingsPage(container)
     {
         container.innerHTML = `
         <main class="page-background">
-            ${renderHeader("settings", auth.currentUser?.photoURL)}
+            ${renderHeader("settings", auth.currentUser?.photoURL, auth.currentUser?.displayName || auth.currentUser?.email || "")}
             <section class="settings-page">
                 <p class="settings-error">Failed to load settings: ${error.message}</p>
             </section>
@@ -54,7 +54,7 @@ export async function renderSettingsPage(container)
 
     container.innerHTML = `
     <main class="page-background">
-      ${renderHeader("settings", currentPhoto)}
+      ${renderHeader("settings", currentPhoto, auth.currentUser?.displayName || auth.currentUser?.email || "")}
       <section class="settings-page">
         <h1>Settings</h1>
         <form id="settings-form" class="settings-form">

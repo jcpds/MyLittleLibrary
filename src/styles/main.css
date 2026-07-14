@@ -11,6 +11,490 @@
   --gold: #d8a24a;
 }
 
+/* Dark theme — overrides every variable so the whole app flips automatically.
+   Any element using var(--cream), var(--paper) etc. picks up the dark values below
+   as soon as data-theme="dark" is set on the <html> element. */
+[data-theme="dark"] {
+  --cream: #1c1410;
+  --tan: #2e2118;
+  --paper: #241a12;
+  --brown-dark: #f0e6d3;
+  --brown: #c4a07a;
+  --brown-light: #d4b48c;
+  --red-brown: #d46a6a;
+  --green: #6aaa64;
+  --gold: #d8a24a;
+}
+
+/* Summer theme — palette pulled from the beach icon set */
+[data-theme="summer"] {
+  --cream: #e0f4fc;
+  --tan: #aad8f0;
+  --paper: #f0faff;
+  --brown-dark: #0d2b3e;
+  --brown: #0288d1;
+  --brown-light: #29b6f6;
+  --red-brown: #d4605a;
+  --green: #3cb8b0;
+  --gold: #e8b048;
+}
+
+/* ---- Summer theme overrides for hardcoded colors ---- */
+
+[data-theme="summer"] .library-page input,
+[data-theme="summer"] .library-page select,
+[data-theme="summer"] .library-page textarea {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(2, 136, 209, 0.25);
+}
+
+[data-theme="summer"] .library-page input:disabled,
+[data-theme="summer"] .library-page select:disabled,
+[data-theme="summer"] .library-page textarea:disabled {
+  background: rgba(179, 217, 240, 0.5);
+}
+
+[data-theme="summer"] .library-book {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(2, 136, 209, 0.15);
+}
+
+[data-theme="summer"] .library-card,
+[data-theme="summer"] .empty-library {
+  border-color: rgba(2, 136, 209, 0.18);
+}
+
+[data-theme="summer"] .book-modal-panel {
+  border-color: rgba(2, 136, 209, 0.15);
+}
+
+[data-theme="summer"] .modal-close {
+  background: rgba(2, 136, 209, 0.1);
+  border-color: rgba(2, 136, 209, 0.2);
+}
+
+[data-theme="summer"] .book-cover-thumb,
+[data-theme="summer"] .cover-preview {
+  background: rgba(219, 240, 252, 0.5);
+  border-color: rgba(2, 136, 209, 0.2);
+}
+
+[data-theme="summer"] .cover-drop-zone {
+  background: rgba(240, 249, 255, 0.8);
+  border-color: rgba(2, 136, 209, 0.3);
+}
+
+[data-theme="summer"] .stat-box,
+[data-theme="summer"] .statistics-inner-card {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(2, 136, 209, 0.15);
+}
+
+[data-theme="summer"] .stat-list div,
+[data-theme="summer"] .reading-time-item {
+  border-color: rgba(2, 136, 209, 0.15);
+}
+
+[data-theme="summer"] .statistics-filter-row select {
+  background: var(--paper);
+  border-color: rgba(2, 136, 209, 0.25);
+}
+
+[data-theme="summer"] .auth-card {
+  background: rgba(240, 249, 255, 0.95);
+}
+
+[data-theme="summer"] .auth-form input {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--tan);
+}
+
+[data-theme="summer"] .lighter-button {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(2, 136, 209, 0.3);
+}
+
+[data-theme="summer"] .lighter-button:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--brown);
+}
+
+/* Sky-to-ocean-to-sand gradient — ocean is a narrow band at the horizon,
+   sandy beach fills the bottom 2/3 of the screen so items look like they're on the beach */
+[data-theme="summer"] body {
+  background: linear-gradient(
+    180deg,
+    #87ceeb 0%,
+    #0288d1 20%,
+    #01579b 28%,
+    #0277bd 34%,
+    #c8e8f5 42%,
+    #fbe6d1 52%,
+    #f0c49a 76%,
+    #e8b07a 100%
+  );
+  min-height: 100vh;
+}
+
+[data-theme="summer"] .page-background {
+  background: transparent;
+}
+
+
+/* ---- Summer decoration graphics ---- */
+
+#mll-summer-deco {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Raise interactive page content above the decorations */
+[data-theme="summer"] .library-page,
+[data-theme="summer"] .settings-page,
+[data-theme="summer"] .statistics-page,
+[data-theme="summer"] .auth-section,
+[data-theme="summer"] .landing-page,
+[data-theme="summer"] .landing-info-section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Balls sit BEHIND the wave (z-index 1) — partially submerged in the water */
+.summer-ball-1 {
+  position: absolute;
+  z-index: 1;
+  bottom: 84px;
+  left: 36%;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  animation: summer-float 3.2s ease-in-out infinite;
+}
+
+.summer-ball-2 {
+  position: absolute;
+  z-index: 1;
+  bottom: 90px;
+  left: 52%;
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  animation: summer-float 2.6s ease-in-out infinite 0.9s;
+}
+
+/* Wave sits IN FRONT of balls (z-index 2) — 200% wide for seamless scroll animation */
+.summer-wave {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 130px;
+  animation: summer-wave-move 14s linear infinite;
+}
+
+/* Sun, umbrella and chair sit IN FRONT of the wave (z-index 3) — on the sand */
+.summer-sun {
+  position: absolute;
+  z-index: 3;
+  top: 90px;
+  right: 14px;
+  width: 88px;
+  height: 88px;
+  animation: summer-spin 22s linear infinite;
+  opacity: 0.92;
+}
+
+.summer-umbrella {
+  position: absolute;
+  z-index: 3;
+  bottom: 24px;
+  right: 376px;
+  width: 118px;
+  height: 140px;
+  object-fit: contain;
+}
+
+.summer-chair {
+  position: absolute;
+  z-index: 3;
+  bottom: 24px;
+  right: 244px;
+  width: 118px;
+  height: 100px;
+  object-fit: contain;
+}
+
+@keyframes summer-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Gentle bob + rock — simulates floating in water */
+@keyframes summer-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%       { transform: translateY(-7px) rotate(2deg); }
+}
+
+/* Seamless wave scroll — SVG is 2× wide so -50% = one full viewport width */
+@keyframes summer-wave-move {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Hide decorations on small screens to keep content readable */
+@media (max-width: 700px) {
+  .summer-sun,
+  .summer-ball-1,
+  .summer-ball-2,
+  .summer-chair,
+  .summer-umbrella {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Autumn theme
+   ============================================================ */
+
+/* Palette — warm earthy tones matching the leaf illustration set */
+[data-theme="autumn"] {
+  --cream:       #fdf5e6;
+  --tan:         #e8cda0;
+  --paper:       #fff8ed;
+  --brown-dark:  #3b1a08;
+  --brown:       #8b4010;
+  --brown-light: #c46820;
+  --red-brown:   #b02810;
+  --green:       #4a5a20;
+  --gold:        #c89010;
+}
+
+/* Component overrides */
+[data-theme="autumn"] .library-book {
+  background: rgba(255, 248, 237, 0.85);
+  border-color: rgba(139, 64, 16, 0.15);
+}
+
+[data-theme="autumn"] .library-card,
+[data-theme="autumn"] .empty-library {
+  border-color: rgba(139, 64, 16, 0.18);
+}
+
+[data-theme="autumn"] .book-modal-panel {
+  border-color: rgba(139, 64, 16, 0.15);
+}
+
+[data-theme="autumn"] .modal-close {
+  background: rgba(139, 64, 16, 0.08);
+  border-color: rgba(139, 64, 16, 0.18);
+}
+
+[data-theme="autumn"] .book-cover-thumb,
+[data-theme="autumn"] .cover-preview {
+  background: rgba(232, 205, 160, 0.35);
+  border-color: rgba(139, 64, 16, 0.2);
+}
+
+[data-theme="autumn"] .cover-drop-zone {
+  background: rgba(253, 245, 230, 0.8);
+  border-color: rgba(139, 64, 16, 0.28);
+}
+
+[data-theme="autumn"] .stat-box,
+[data-theme="autumn"] .statistics-inner-card {
+  background: rgba(255, 248, 237, 0.82);
+  border-color: rgba(139, 64, 16, 0.15);
+}
+
+[data-theme="autumn"] .stat-list div,
+[data-theme="autumn"] .reading-time-item {
+  border-color: rgba(139, 64, 16, 0.15);
+}
+
+[data-theme="autumn"] .statistics-filter-row select {
+  background: var(--paper);
+  border-color: rgba(139, 64, 16, 0.25);
+}
+
+[data-theme="autumn"] .auth-card {
+  background: rgba(255, 248, 237, 0.95);
+}
+
+[data-theme="autumn"] .auth-form input {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--tan);
+}
+
+[data-theme="autumn"] .lighter-button {
+  background: rgba(255, 248, 237, 0.8);
+  border-color: rgba(139, 64, 16, 0.28);
+}
+
+[data-theme="autumn"] .lighter-button:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--brown);
+}
+
+/* Flat warm amber, no gradient */
+[data-theme="autumn"] body {
+  background: var(--brown-light);
+  min-height: 100vh;
+}
+
+[data-theme="autumn"] .page-background {
+  background: transparent;
+}
+
+/* ---- Autumn decoration graphics ---- */
+
+#mll-autumn-deco {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Raise interactive page content above the decorations */
+[data-theme="autumn"] .library-page,
+[data-theme="autumn"] .settings-page,
+[data-theme="autumn"] .statistics-page,
+[data-theme="autumn"] .auth-section,
+[data-theme="autumn"] .landing-page,
+[data-theme="autumn"] .landing-info-section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Pile leaves scattered along the bottom edge */
+.autumn-pile-leaf {
+  position: absolute;
+  bottom: 0;
+  object-fit: contain;
+}
+
+/* Falling leaf containers — sway is applied via Web Animations API */
+.autumn-leaf-wrap {
+  position: absolute;
+  top: 0;
+}
+
+.autumn-leaf {
+  object-fit: contain;
+}
+
+/* Hide decorations on small screens */
+@media (max-width: 700px) {
+  .autumn-leaf-wrap,
+  .autumn-pile-leaf {
+    display: none;
+  }
+}
+
+/* ============================================================ */
+
+/* Smooth transition when switching themes so it doesn't feel jarring */
+html {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ---- Dark theme overrides for hardcoded colors (not using variables) ---- */
+
+/* Library inputs / selects / textareas use a hardcoded light background */
+[data-theme="dark"] .library-page input,
+[data-theme="dark"] .library-page select,
+[data-theme="dark"] .library-page textarea {
+  background: var(--cream);
+  border-color: rgba(240, 230, 211, 0.18);
+  color: var(--brown-dark);
+}
+
+[data-theme="dark"] .library-page input:disabled,
+[data-theme="dark"] .library-page select:disabled,
+[data-theme="dark"] .library-page textarea:disabled {
+  background: rgba(46, 33, 24, 0.8);
+}
+
+/* Book cards and library card borders use hardcoded light values */
+[data-theme="dark"] .library-book {
+  background: rgba(36, 26, 18, 0.9);
+  border-color: rgba(240, 230, 211, 0.1);
+}
+
+[data-theme="dark"] .library-card {
+  border-color: rgba(240, 230, 211, 0.1);
+}
+
+[data-theme="dark"] .empty-library {
+  border-color: rgba(240, 230, 211, 0.15);
+}
+
+/* Modal panel and close button use hardcoded semi-transparent light colors */
+[data-theme="dark"] .book-modal-panel {
+  border-color: rgba(240, 230, 211, 0.1);
+}
+
+[data-theme="dark"] .modal-close {
+  background: rgba(240, 230, 211, 0.08);
+  border-color: rgba(240, 230, 211, 0.12);
+}
+
+/* Book cover thumbnails and drop zone use hardcoded light backgrounds */
+[data-theme="dark"] .book-cover-thumb,
+[data-theme="dark"] .cover-preview {
+  background: rgba(240, 230, 211, 0.06);
+  border-color: rgba(240, 230, 211, 0.12);
+}
+
+[data-theme="dark"] .cover-drop-zone {
+  background: rgba(36, 26, 18, 0.72);
+  border-color: rgba(240, 230, 211, 0.2);
+}
+
+/* Statistics cards and inner cards use hardcoded light backgrounds */
+[data-theme="dark"] .stat-box,
+[data-theme="dark"] .statistics-inner-card {
+  background: rgba(36, 26, 18, 0.9);
+  border-color: rgba(240, 230, 211, 0.1);
+}
+
+[data-theme="dark"] .stat-list div,
+[data-theme="dark"] .reading-time-item {
+  border-color: rgba(240, 230, 211, 0.1);
+}
+
+[data-theme="dark"] .statistics-filter-row select {
+  background: var(--paper);
+  border-color: rgba(240, 230, 211, 0.18);
+  color: var(--brown-dark);
+}
+
+/* Auth card uses a hardcoded near-white background */
+[data-theme="dark"] .auth-card {
+  background: rgba(36, 26, 18, 0.95);
+}
+
+[data-theme="dark"] .auth-form input {
+  background: var(--cream);
+  border-color: var(--tan);
+}
+
+/* The lighter button uses a hardcoded white-ish background and dark border */
+[data-theme="dark"] .lighter-button {
+  background: rgba(46, 33, 24, 0.75);
+  border-color: rgba(240, 230, 211, 0.2);
+  color: var(--brown-dark);
+}
+
+[data-theme="dark"] .lighter-button:hover {
+  background: rgba(60, 44, 30, 0.9);
+  border-color: rgba(240, 230, 211, 0.35);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -552,5 +1036,62 @@ button {
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* Theme selector on the Customization page */
+.theme-options {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.theme-btn {
+  flex: 1;
+  padding: 16px;
+  border-radius: 14px;
+  border: 2px solid var(--tan);
+  background: var(--paper);
+  color: var(--brown-dark);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-btn:hover {
+  border-color: var(--brown);
+}
+
+.theme-btn.active {
+  border-color: var(--red-brown);
+  box-shadow: 0 0 0 3px rgba(143, 43, 43, 0.15);
+}
+
+/* Little preview swatch inside each theme button */
+.theme-swatch {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid rgba(59, 36, 22, 0.15);
+}
+
+.theme-swatch-light {
+  background: linear-gradient(135deg, #fffaf2, #efe3d0);
+}
+
+.theme-swatch-dark {
+  background: linear-gradient(135deg, #1c1410, #2e2118);
+}
+
+.theme-swatch-summer {
+  background: linear-gradient(180deg, #87ceeb 0%, #0288d1 36%, #fbe6d1 58%, #e8b07a 100%);
+}
+
+.theme-swatch-autumn {
+  background: linear-gradient(180deg, #c8d4dc 0%, #c47830 35%, #8b3818 68%, #3a1208 100%);
 }
 

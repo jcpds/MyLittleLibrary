@@ -1,3 +1,45 @@
+/* Logged-in page topbar — matches the library page header style (no background or shadow) */
+.loggedin-topbar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2rem 2rem 1.5rem;
+}
+
+.loggedin-brand {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.loggedin-topbar h1 {
+  margin: 0 0 0.15rem;
+  font-size: 2.15rem;
+}
+
+.loggedin-topbar p {
+  margin: 0;
+}
+
+.loggedin-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.loggedin-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--tan);
+  flex-shrink: 0;
+}
+
 .site-header {
   width: 100%;
   padding: 14px 32px;
