@@ -61,14 +61,13 @@ function handleNavigation() {
       renderPageNotFound(app);
       break;
   }
-
 }
 
 window.addEventListener('route-change', handleNavigation);
 window.addEventListener('popstate', handleNavigation);
 
 // Runs whenever the user's login state changes (on page load, login, or logout)
-watchAuth((user) => {
+watchAuth(async (user) => {
   if (!user) {
     // Clear the cached profile photo when the user logs out so the next person who
     // logs in on this device doesn't see someone else's photo
@@ -76,11 +75,19 @@ watchAuth((user) => {
   } else if (!localStorage.getItem("mll_profile_photo")) {
     // If there's no photo cached yet (e.g. first load after clearing the browser),
     // fetch it from Firestore and cache it so all pages can show it immediately
-    getUserSettings().then((settings) => {
-      if (settings.photoURL) localStorage.setItem("mll_profile_photo", settings.photoURL);
-    }).catch(() => {});
+    try {
+      const settings = await getUserSettings();
+
+      if (settings.photoURL) {
+        localStorage.setItem("mll_profile_photo", settings.photoURL);
+      }
+    } catch {
+      // Continue rendering even if the profile photo cannot be loaded
+    }
   }
+
   handleNavigation();
   initNotificationBanner();
-  initReadingGoalProgress();
 });
+
+initReadingGoalProgress();

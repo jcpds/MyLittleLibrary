@@ -33,13 +33,99 @@
   justify-content: flex-end;
 }
 
-.library-avatar {
+.library-avatar-button {
   width: 36px;
   height: 36px;
+  padding: 0;
+  border: 2px solid var(--tan);
+  border-radius: 50%;
+  background: var(--tan);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.library-avatar-button:hover {
+  border-color: var(--brown);
+  box-shadow: 0 0 0 2px rgba(143, 43, 43, 0.15);
+}
+
+.library-avatar {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
+  display: block;
+}
+
+.library-menu-wrapper {
+  position: relative;
+}
+
+.library-menu-button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  color: var(--brown-dark);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.library-menu-button:hover {
+  background: rgba(143, 43, 43, 0.08);
+}
+
+.library-menu-line {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 999px;
+}
+
+.library-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  background: var(--paper);
   border: 2px solid var(--tan);
-  flex-shrink: 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(59, 36, 22, 0.14);
+  overflow: hidden;
+  z-index: 1001;
+}
+
+.library-dropdown.open {
+  display: block;
+}
+
+.library-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 12px 18px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--brown-dark);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.library-dropdown button:hover {
+  background: var(--tan);
+  color: var(--red-brown);
 }
 
 /* Hamburger dropdown */
@@ -327,24 +413,6 @@
 .library-page .danger:hover,
 .modal-close:hover {
   transform: translateY(-1px);
-}
-
-.library-stats-button {
-  background: rgba(216, 162, 74, 0.2);
-  border: 1px solid rgba(216, 162, 74, 0.5);
-  border-radius: 999px;
-  color: var(--brown-dark);
-  cursor: pointer;
-  font-weight: 700;
-  padding: 11px 24px;
-  box-shadow: 0 4px 12px rgba(59, 36, 22, 0.08);
-}
-
-.library-stats-button:hover {
-  background: rgba(216, 162, 74, 0.28);
-  border-color: var(--gold);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(59, 36, 22, 0.12);
 }
 
 body.modal-open {

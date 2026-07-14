@@ -28,12 +28,25 @@ export function renderLibraryPage(container) {
   });
 }
 
+function closeLibraryDropdown(event) {
+  const menuWrapper = document.querySelector(".library-menu-wrapper");
+  const menuButton = document.querySelector("#library-menu-button");
+  const dropdown = document.querySelector("#library-dropdown");
+
+  if (!menuWrapper || !menuButton || !dropdown || menuWrapper.contains(event.target)) {
+    return;
+  }
+
+  dropdown.classList.remove("open");
+  dropdown.setAttribute("aria-hidden", "true");
+  menuButton.setAttribute("aria-expanded", "false");
+}
+
 function renderLibrary(container, user) {
   activeBook = null;
   activeMode = "closed";
   selectedCoverDataUrl = "";
-  // Prefer the locally cached photo (set when the user saves in Settings) over
-  // the Firebase Auth photo, which won't have custom uploads since we store those in Firestore
+
   const profilePhoto = localStorage.getItem("mll_profile_photo") || user.photoURL || "";
 
   container.innerHTML = `
@@ -44,17 +57,60 @@ function renderLibrary(container, user) {
             <h1>My Little Library</h1>
             <p class="muted">Logged in as ${escapeHtml(user.displayName || user.email)}</p>
           </div>
+
           <div class="library-actions-main">
             <button id="add-book-open" class="darker-button" type="button">Add Book</button>
-            ${profilePhoto ? `<img src="${profilePhoto.replace(/"/g, "&quot;")}" class="library-avatar" alt="Profile photo" />` : ""}
+
+            <button
+              id="profile-settings"
+              class="library-avatar-button"
+              type="button"
+              aria-label="Edit profile photo"
+            >
+              ${profilePhoto
+                ? `<img src="${profilePhoto.replace(/"/g, "&quot;")}" class="library-avatar" alt="Profile photo" />`
+                : ""}
+            </button>
+
             <div class="library-menu-wrapper">
-              <button id="library-menu-btn" class="lighter-button library-menu-btn" aria-label="Open menu" aria-expanded="false" aria-haspopup="true">☰</button>
-              <div id="library-dropdown" class="library-dropdown" role="menu" aria-hidden="true">
-                <button class="library-dropdown-item" data-nav="/customization" role="menuitem">Customization</button>
-                <button class="library-dropdown-item" data-nav="/reading-goal" role="menuitem">Reading Goal</button>
-                <button class="library-dropdown-item" data-nav="/settings" role="menuitem">Settings</button>
-                <button class="library-dropdown-item" data-nav="/statistics" role="menuitem">Statistics</button>
-                <button class="library-dropdown-item" id="logout" role="menuitem">Logout</button>
+              <button
+                id="library-menu-button"
+                class="library-menu-button"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-haspopup="true"
+              >
+                <span class="library-menu-line"></span>
+                <span class="library-menu-line"></span>
+                <span class="library-menu-line"></span>
+              </button>
+
+              <div
+                id="library-dropdown"
+                class="library-dropdown"
+                role="menu"
+                aria-hidden="true"
+              >
+                <button type="button" data-library-path="/customization" role="menuitem">
+                  Customization
+                </button>
+
+                <button type="button" data-library-path="/reading-goal" role="menuitem">
+                  Reading Goal
+                </button>
+
+                <button type="button" data-library-path="/settings" role="menuitem">
+                  Settings
+                </button>
+
+                <button type="button" data-library-path="/statistics" role="menuitem">
+                  Statistics
+                </button>
+
+                <button id="logout" type="button" role="menuitem">
+                  Logout
+                </button>
               </div>
             </div>
           </div>
@@ -81,32 +137,38 @@ function renderLibrary(container, user) {
   `;
 
   const addBookButton = container.querySelector("#add-book-open");
+  const profileSettingsButton = container.querySelector("#profile-settings");
+  const menuButton = container.querySelector("#library-menu-button");
+  const dropdown = container.querySelector("#library-dropdown");
   const logoutButton = container.querySelector("#logout");
   const bookList = container.querySelector("#book-list");
   const modal = container.querySelector("#book-modal");
   const backdrop = container.querySelector("#book-modal-backdrop");
 
   addBookButton.addEventListener("click", () => openAddModal(container));
+  profileSettingsButton.addEventListener("click", () => navigateTo("/settings"));
   backdrop.addEventListener("click", () => closeModal(container));
+  menuButton.addEventListener("click", (event) => {
+    event.stopPropagation();
 
-  const menuBtn = container.querySelector("#library-menu-btn");
-  const dropdown = container.querySelector("#library-dropdown");
-  menuBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
     const isOpen = dropdown.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", isOpen);
-    dropdown.setAttribute("aria-hidden", !isOpen);
+
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    dropdown.setAttribute("aria-hidden", String(!isOpen));
   });
-  document.addEventListener("click", () => {
-    if (dropdown.classList.contains("open")) {
-      dropdown.classList.remove("open");
-      menuBtn.setAttribute("aria-expanded", "false");
-      dropdown.setAttribute("aria-hidden", "true");
+
+  dropdown.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    const navigationButton = event.target.closest("[data-library-path]");
+
+    if (navigationButton) {
+      navigateTo(navigationButton.dataset.libraryPath);
     }
   });
-  container.querySelectorAll(".library-dropdown-item").forEach((item) => {
-    item.addEventListener("click", () => navigateTo(item.dataset.nav));
-  });
+
+  document.removeEventListener("click", closeLibraryDropdown);
+  document.addEventListener("click", closeLibraryDropdown);
 
   logoutButton.addEventListener("click", async () => {
     if (unsubscribeBooks) {
@@ -202,6 +264,10 @@ function renderLibrary(container, user) {
     if (book.status === "unread") {
       book.startDate = "N/A";
       book.endDate = "N/A";
+      book.rating = "0";
+    } else if (book.status === "reading") {
+      book.endDate = "N/A";
+      book.rating = "0";
     }
 
     try {
@@ -240,7 +306,7 @@ function renderLibrary(container, user) {
     const target = event.target;
 
     if (target instanceof HTMLSelectElement && target.name === "status") {
-      applyUnreadDateState(modal.querySelector("#book-form"));
+      applyStatusLockedFields(modal.querySelector("#book-form"));
     }
 
     if (target instanceof HTMLInputElement && target.name === "coverImageFile") {
@@ -252,7 +318,10 @@ function renderLibrary(container, user) {
   });
 
   modal.addEventListener("dragover", (event) => {
-    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    const dropZone = event.target instanceof HTMLElement
+      ? event.target.closest(".cover-drop-zone")
+      : null;
+
     if (dropZone) {
       event.preventDefault();
       dropZone.classList.add("is-dragging");
@@ -260,14 +329,20 @@ function renderLibrary(container, user) {
   });
 
   modal.addEventListener("dragleave", (event) => {
-    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    const dropZone = event.target instanceof HTMLElement
+      ? event.target.closest(".cover-drop-zone")
+      : null;
+
     if (dropZone) {
       dropZone.classList.remove("is-dragging");
     }
   });
 
   modal.addEventListener("drop", (event) => {
-    const dropZone = event.target instanceof HTMLElement ? event.target.closest(".cover-drop-zone") : null;
+    const dropZone = event.target instanceof HTMLElement
+      ? event.target.closest(".cover-drop-zone")
+      : null;
+
     if (!dropZone) {
       return;
     }
@@ -381,7 +456,7 @@ function closeModal(container) {
 function initializeModalForm(container) {
   const form = container.querySelector("#book-form");
   if (!form) return;
-  applyUnreadDateState(form);
+  applyStatusLockedFields(form);
 }
 
 function renderBookForm(mode, book = {}) {
@@ -393,8 +468,11 @@ function renderBookForm(mode, book = {}) {
   const title = isAdd ? "Add a Book" : isEdit ? "Edit Book" : "Book Details";
   const status = book.status || "unread";
   const isUnread = status === "unread";
+  const isReading = status === "reading";
   const startDateValue = isUnread ? "N/A" : (book.startDate || "");
-  const endDateValue = isUnread ? "N/A" : (book.endDate || "");
+  const endDateValue = (isUnread || isReading) ? "N/A" : (book.endDate || "");
+  const ratingValue = status === "read" ? Number(book.rating || 1) : 0;
+  const ratingLocked = isView || status !== "read";
   const coverImage = book.coverImageDataUrl || DEFAULT_BOOK_COVER;
 
   return `
@@ -467,14 +545,15 @@ function renderBookForm(mode, book = {}) {
 
       <label>
         Rating
-        <select name="rating" ${disabled}>
-          ${ratingOption(0, "☆☆☆☆☆ - 0 stars", book.rating)}
-          ${ratingOption(1, "★☆☆☆☆ - 1 star", book.rating)}
-          ${ratingOption(2, "★★☆☆☆ - 2 stars", book.rating)}
-          ${ratingOption(3, "★★★☆☆ - 3 stars", book.rating)}
-          ${ratingOption(4, "★★★★☆ - 4 stars", book.rating)}
-          ${ratingOption(5, "★★★★★ - 5 stars", book.rating)}
+        <select name="rating" ${ratingLocked ? "disabled" : ""}>
+          ${status !== "read" ? `<option value="0" selected>Not available until book is marked Read</option>` : ""}
+          ${ratingOption(1, "★☆☆☆☆ - 1 star", ratingValue)}
+          ${ratingOption(2, "★★☆☆☆ - 2 stars", ratingValue)}
+          ${ratingOption(3, "★★★☆☆ - 3 stars", ratingValue)}
+          ${ratingOption(4, "★★★★☆ - 4 stars", ratingValue)}
+          ${ratingOption(5, "★★★★★ - 5 stars", ratingValue)}
         </select>
+        <small class="muted">Rating is available only after the book is marked Read.</small>
       </label>
 
       <div class="two-cols">
@@ -485,7 +564,7 @@ function renderBookForm(mode, book = {}) {
 
         <label>
           End Date
-          <input name="endDate" data-date-field="endDate" type="${isUnread ? "text" : "date"}" max="${today}" value="${escapeAttribute(endDateValue)}" ${isUnread || isView ? "disabled" : ""} />
+          <input name="endDate" data-date-field="endDate" type="${(isUnread || isReading) ? "text" : "date"}" max="${today}" value="${escapeAttribute(endDateValue)}" ${isUnread || isReading || isView ? "disabled" : ""} />
         </label>
       </div>
 
@@ -505,33 +584,52 @@ function renderBookForm(mode, book = {}) {
   `;
 }
 
-function applyUnreadDateState(form) {
+function applyStatusLockedFields(form) {
   if (!form) return;
 
   const status = form.elements.status?.value || "unread";
   const startInput = form.elements.startDate;
   const endInput = form.elements.endDate;
+  const ratingSelect = form.elements.rating;
   const isView = activeMode === "view";
 
-  [startInput, endInput].forEach((input) => {
-    if (!(input instanceof HTMLInputElement)) return;
-
+  if (startInput instanceof HTMLInputElement) {
     if (status === "unread") {
-      input.type = "text";
-      input.value = "N/A";
-      input.disabled = true;
-      input.classList.add("date-na");
-      return;
+      startInput.type = "text";
+      startInput.value = "N/A";
+      startInput.disabled = true;
+      startInput.classList.add("date-na");
+    } else {
+      startInput.type = "date";
+      startInput.disabled = isView;
+      startInput.classList.remove("date-na");
+      if (startInput.value === "N/A") startInput.value = "";
     }
+  }
 
-    input.type = "date";
-    input.disabled = isView;
-    input.classList.remove("date-na");
-
-    if (input.value === "N/A") {
-      input.value = "";
+  if (endInput instanceof HTMLInputElement) {
+    if (status === "unread" || status === "reading") {
+      endInput.type = "text";
+      endInput.value = "N/A";
+      endInput.disabled = true;
+      endInput.classList.add("date-na");
+    } else {
+      endInput.type = "date";
+      endInput.disabled = isView;
+      endInput.classList.remove("date-na");
+      if (endInput.value === "N/A") endInput.value = "";
     }
-  });
+  }
+
+  if (ratingSelect instanceof HTMLSelectElement) {
+    if (status !== "read") {
+      ratingSelect.value = "0";
+      ratingSelect.disabled = true;
+    } else {
+      if (ratingSelect.value === "0") ratingSelect.value = "1";
+      ratingSelect.disabled = isView;
+    }
+  }
 }
 
 async function handleCoverFile(file, form) {
@@ -593,11 +691,12 @@ function validateYearInput(yearInput, message) {
 
 function stars(rating) {
   const value = Number(rating || 0);
+  if (value < 1) return "Not rated";
   return "★".repeat(value) + "☆".repeat(5 - value);
 }
 
-function ratingOption(value, label, selectedRating = 0) {
-  const selected = Number(selectedRating || 0) === value ? "selected" : "";
+function ratingOption(value, label, selectedRating = 1) {
+  const selected = Number(selectedRating || 1) === value ? "selected" : "";
   return `<option value="${value}" ${selected}>${label}</option>`;
 }
 

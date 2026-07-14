@@ -30,11 +30,10 @@ export async function renderStatisticsPage(container) {
   }
 
   const profilePhoto = localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL || null;
-  const userName = auth.currentUser?.displayName || auth.currentUser?.email || "";
 
   container.innerHTML = `
     <main class="page-background statistics-background">
-      ${renderHeader("statistics", profilePhoto, userName)}
+      ${renderHeader("statistics", profilePhoto)}
       <section class="library-page statistics-page">
         <section class="library-card library-list-card">
           <div class="statistics-card-header">
@@ -599,7 +598,7 @@ function renderRatingBreakdown(counts) {
         .map((rating) => {
           return `
             <div>
-              <span>${stars(rating)}</span>
+              <span class="stars">${stars(rating)}</span>
               <strong>${counts[rating]}</strong>
             </div>
           `;

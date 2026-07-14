@@ -20,10 +20,10 @@ export async function renderReadingGoalPage(container) {
     if (!auth.currentUser) {
         container.innerHTML = `
         <main class="page-background">
-            ${renderHeader("reading-goal", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL, auth.currentUser?.displayName || auth.currentUser?.email || "")}
+            ${renderHeader("reading-goal", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL)}
             <section class="settings-page">
                 <p class="settings-error">You must be logged in to view your reading goal</p>
-                <button id="go-to-login" class="primary-button">Go to Login</button>
+                <button id="go-to-login" class="darker-button">Go to Login</button>
             </section>
         </main>
         `;
@@ -41,7 +41,7 @@ export async function renderReadingGoalPage(container) {
     } catch (error) {
         container.innerHTML = `
         <main class="page-background">
-            ${renderHeader("reading-goal", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL, auth.currentUser?.displayName || auth.currentUser?.email || "")}
+            ${renderHeader("reading-goal", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL)}
             <section class="settings-page">
                 <p class="settings-error">Failed to load reading goal: ${error.message}</p>
             </section>
@@ -53,7 +53,7 @@ export async function renderReadingGoalPage(container) {
 
     container.innerHTML = `
     <main class="page-background">
-        ${renderHeader("reading-goal", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL, auth.currentUser?.displayName || auth.currentUser?.email || "")}
+        ${renderHeader("reading-goal", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL)}
         <section class="settings-page">
             <h1>Reading Goal</h1>
             <form id="reading-goal-form" class="settings-form">
@@ -75,7 +75,7 @@ export async function renderReadingGoalPage(container) {
 
                 <div id="goal-progress" class="reading-goal-card"></div>
 
-                <button type="submit" class="primary-button">Save Goal</button>
+                <button type="submit" class="darker-button">Save Goal</button>
                 <p id="goal-message" class="settings-message"></p>
             </form>
         </section>

@@ -71,6 +71,7 @@ function setupMenuButton() {
 
 function stars(rating) {
   const value = Number(rating || 0);
+  if (value < 1) return "Not rated";
   return "★".repeat(value) + "☆".repeat(5 - value);
 }
 
@@ -280,7 +281,7 @@ function renderLibrary(user) {
           <label>
             Rating
             <select name="rating">
-              <option value="0" selected>☆☆☆☆☆ - 0 stars</option>
+              <option value="0" selected>Not available until book is marked Read</option>
               <option value="1">★☆☆☆☆ - 1 star</option>
               <option value="2">★★☆☆☆ - 2 stars</option>
               <option value="3">★★★☆☆ - 3 stars</option>
@@ -332,6 +333,41 @@ function renderLibrary(user) {
     yearInput.value = yearInput.value.replace(/\D/g, "").slice(0, 4);
     message.textContent = "";
   });
+
+  function applyStatusLockedFields() {
+    const status = form.status.value || "unread";
+    if (status === "unread") {
+      form.startDate.type = "text";
+      form.startDate.value = "N/A";
+      form.startDate.disabled = true;
+      form.endDate.type = "text";
+      form.endDate.value = "N/A";
+      form.endDate.disabled = true;
+      form.rating.value = "0";
+      form.rating.disabled = true;
+    } else if (status === "reading") {
+      form.startDate.type = "date";
+      form.startDate.disabled = false;
+      if (form.startDate.value === "N/A") form.startDate.value = "";
+      form.endDate.type = "text";
+      form.endDate.value = "N/A";
+      form.endDate.disabled = true;
+      form.rating.value = "0";
+      form.rating.disabled = true;
+    } else {
+      form.startDate.type = "date";
+      form.startDate.disabled = false;
+      if (form.startDate.value === "N/A") form.startDate.value = "";
+      form.endDate.type = "date";
+      form.endDate.disabled = false;
+      if (form.endDate.value === "N/A") form.endDate.value = "";
+      form.rating.disabled = false;
+      if (form.rating.value === "0") form.rating.value = "1";
+    }
+  }
+
+  form.status.addEventListener("change", applyStatusLockedFields);
+  applyStatusLockedFields();
 
 
   mountGoalProgressInto(document.querySelector("#goal-progress-card"));
@@ -465,6 +501,7 @@ function renderLibrary(user) {
         form.rating.value = String(Number(book.rating || 0));
         form.startDate.value = book.startDate || "";
         form.endDate.value = book.endDate || "";
+        applyStatusLockedFields();
         form.color.value = book.color || "#4f46e5";
 
         formTitle.textContent = "Edit Book";
