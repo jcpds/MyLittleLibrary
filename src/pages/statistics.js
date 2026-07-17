@@ -1,6 +1,7 @@
 import "../styles/statistics.css";
 import { auth } from "../firebase-backend/firebase.js";
 import { getMyBooks } from "../firebase-backend/books.js";
+import { renderHeader, setupHeaderNavigation } from "../components/header.js";
 
 const PERIODS = {
   month: { label: "Past Month", days: 30 },
@@ -28,20 +29,12 @@ export async function renderStatisticsPage(container) {
     return;
   }
 
+  const profilePhoto = localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL || null;
+
   container.innerHTML = `
     <main class="page-background statistics-background">
+      ${renderHeader("statistics", profilePhoto)}
       <section class="library-page statistics-page">
-        <header class="library-topbar">
-          <div>
-            <h1>Statistics</h1>
-            <p class="muted">Review your reading progress and ratings.</p>
-          </div>
-
-          <div class="library-actions-main">
-            <button id="back-to-library" class="lighter-button" type="button">Back to Library</button>
-          </div>
-        </header>
-
         <section class="library-card library-list-card">
           <div class="statistics-card-header">
             <h2>Summary</h2>
@@ -64,9 +57,7 @@ export async function renderStatisticsPage(container) {
     </main>
   `;
 
-  document.getElementById("back-to-library").addEventListener("click", () => {
-    navigateTo("/library");
-  });
+  setupHeaderNavigation();
 
   document.getElementById("statistics-content").addEventListener("click", handleStatisticsClick);
 

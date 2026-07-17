@@ -12,6 +12,10 @@ import { initNotificationBanner } from './components/notification-banner.js';
 import { watchAuth } from './firebase-backend/auth.js';
 import { initReadingGoalProgress } from './components/reading-goal-progress.js';
 import { getUserSettings } from './firebase-backend/settings.js';
+import { initTheme } from './components/theme.js';
+
+// Apply the saved theme immediately so every page renders in the right colors
+initTheme();
 
 const app = document.getElementById('app');
 

@@ -1,10 +1,16 @@
 import { registerUser, loginUser, loginWithGoogle, logoutUser, watchAuth } from "../firebase-backend/auth.js";
+import { getUserSettings } from "../firebase-backend/settings.js";
 import { addBook, updateBook, deleteBook, watchMyBooks, BOOK_GENRES } from "../firebase-backend/books.js";
 import { initNotificationBanner } from "../components/notification-banner.js";
-//Imported to show a live reading goal progress bar in the library view.
+// Imported to show a live reading goal progress bar in the library view.
 import { mountGoalProgressInto } from "../components/reading-goal-progress.js";
+// Apply the saved light/dark theme on every load so the test backend stays in sync with the main app.
+import { initTheme } from "../components/theme.js";
 import "./styles.css";
 import "../styles/main.css";
+
+// Apply the saved theme right away so pages don't flash the wrong colors on load.
+initTheme();
 
 const app = document.querySelector("#app");
 let unsubscribeBooks = null;
@@ -524,10 +530,18 @@ app.innerHTML = `<main class="container narrow"><section class="card"><h1>Loadin
 
 initNotificationBanner();
 
+// Runs whenever login state changes — seeds the profile photo into localStorage from Firestore
+// if it's not already cached, and clears it on logout so stale photos don't persist.
 watchAuth((user) => {
-  if (user) {
-    renderLibrary(user);
-  } else {
+  if (!user) {
+    localStorage.removeItem("mll_profile_photo");
     renderLogin();
+  } else {
+    if (!localStorage.getItem("mll_profile_photo")) {
+      getUserSettings().then((settings) => {
+        if (settings.photoURL) localStorage.setItem("mll_profile_photo", settings.photoURL);
+      }).catch(() => {});
+    }
+    renderLibrary(user);
   }
 });

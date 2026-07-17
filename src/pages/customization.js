@@ -1,13 +1,11 @@
-//customization.js
-//This is the Customization page UI
-//Will let logged in users personalize their experience (theme, layout, etc.) — coming soon
-import { auth } from "../firebase-backend/firebase.js";
-//Imported to add the universal site header to this page
-import { renderHeader, setupHeaderNavigation } from "../components/header.js";
+// customization.js
+// The Customization page  lets logged-in users personalize their experience.
+// Currently supports light/dark theme switching. More options can be added here later.
 
-//renderCustomizationPage()
-//Called by the router in main.js when the user navigates to /customization
-//Renders the customization page into the passed-in container element
+import { auth } from "../firebase-backend/firebase.js";
+import { renderHeader, setupHeaderNavigation } from "../components/header.js";
+import { getTheme, applyTheme } from "../components/theme.js";
+
 export async function renderCustomizationPage(container) {
     // The photo passed to renderHeader comes from localStorage rather than Firebase Auth
     // because custom uploaded photos are stored in Firestore/localStorage, not in the Auth profile
@@ -30,17 +28,47 @@ export async function renderCustomizationPage(container) {
         return;
     }
 
+    const currentTheme = getTheme();
+
     container.innerHTML = `
     <main class="page-background">
         ${renderHeader("customization", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL)}
         <section class="settings-page">
             <h1>Customization</h1>
             <div class="settings-form">
-                <p class="settings-error" style="color: var(--brown);">Coming soon — customization options will live here.</p>
+                <label>Theme</label>
+                <div class="theme-options">
+                    <button class="theme-btn ${currentTheme === "light" ? "active" : ""}" data-theme="light">
+                        <div class="theme-swatch theme-swatch-light"></div>
+                        Light
+                    </button>
+                    <button class="theme-btn ${currentTheme === "dark" ? "active" : ""}" data-theme="dark">
+                        <div class="theme-swatch theme-swatch-dark"></div>
+                        Dark
+                    </button>
+                    <button class="theme-btn ${currentTheme === "summer" ? "active" : ""}" data-theme="summer">
+                        <div class="theme-swatch theme-swatch-summer"></div>
+                        Summer
+                    </button>
+                    <button class="theme-btn ${currentTheme === "autumn" ? "active" : ""}" data-theme="autumn">
+                        <div class="theme-swatch theme-swatch-autumn"></div>
+                        Autumn
+                    </button>
+                </div>
             </div>
         </section>
     </main>
     `;
 
     setupHeaderNavigation();
+
+    // When the user clicks a theme button, apply it immediately and update which button looks active
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const chosen = btn.dataset.theme;
+            applyTheme(chosen);
+            document.querySelectorAll(".theme-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+        });
+    });
 }
