@@ -9,6 +9,12 @@ let currentBooks = [];
 let activeBook = null;
 let activeMode = "closed";
 let selectedCoverDataUrl = "";
+let librarySearchQuery = "";
+let libraryFilters = {
+  genre: "all",
+  status: "all",
+  rating: "all"
+};
 
 export function renderLibraryPage(container) {
   const unsubscribe = watchAuth((user) => {
@@ -123,6 +129,67 @@ function renderLibrary(container, user) {
               <p class="muted small">Click a book title to view details, edit, or remove it.</p>
             </div>
           </div>
+
+          <div class="library-search-filter-bar">
+            <label class="library-search-box" for="library-search">
+              <span class="library-search-icon" aria-hidden="true">⌕</span>
+              <input
+                id="library-search"
+                type="search"
+                placeholder="Search title, author, genre, tags, notes..."
+                autocomplete="off"
+              />
+            </label>
+
+            <div class="library-filter-wrap">
+              <button
+                id="library-filter-toggle"
+                class="library-filter-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="library-filter-panel"
+              >
+                <span aria-hidden="true">☷</span>
+                Filters
+              </button>
+
+              <div id="library-filter-panel" class="library-filter-panel" hidden>
+                <label>
+                  Genre
+                  <select id="library-filter-genre">
+                    <option value="all">All genres</option>
+                    ${BOOK_GENRES.map((genre) => `<option value="${escapeAttribute(genre)}">${escapeHtml(genre)}</option>`).join("")}
+                  </select>
+                </label>
+
+                <label>
+                  Status
+                  <select id="library-filter-status">
+                    <option value="all">All statuses</option>
+                    <option value="unread">Unread</option>
+                    <option value="reading">Reading</option>
+                    <option value="read">Read</option>
+                  </select>
+                </label>
+
+                <label>
+                  Rating
+                  <select id="library-filter-rating">
+                    <option value="all">Any rating</option>
+                    <option value="4">4 stars & up</option>
+                    <option value="3">3 stars & up</option>
+                    <option value="2">2 stars & up</option>
+                    <option value="1">1 star & up</option>
+                  </select>
+                </label>
+
+                <button id="library-clear-filters" class="library-clear-filters" type="button">
+                  Clear filters
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div id="book-list" class="book-list">Loading...</div>
         </section>
 
@@ -142,8 +209,51 @@ function renderLibrary(container, user) {
   const dropdown = container.querySelector("#library-dropdown");
   const logoutButton = container.querySelector("#logout");
   const bookList = container.querySelector("#book-list");
+  const searchInput = container.querySelector("#library-search");
+  const filterToggle = container.querySelector("#library-filter-toggle");
+  const filterPanel = container.querySelector("#library-filter-panel");
+  const genreFilter = container.querySelector("#library-filter-genre");
+  const statusFilter = container.querySelector("#library-filter-status");
+  const ratingFilter = container.querySelector("#library-filter-rating");
+  const clearFiltersButton = container.querySelector("#library-clear-filters");
   const modal = container.querySelector("#book-modal");
   const backdrop = container.querySelector("#book-modal-backdrop");
+
+  searchInput.addEventListener("input", () => {
+    librarySearchQuery = searchInput.value;
+    renderFilteredBookList(bookList);
+  });
+
+  filterToggle.addEventListener("click", () => {
+    const opening = filterPanel.hidden;
+    filterPanel.hidden = !opening;
+    filterToggle.setAttribute("aria-expanded", String(opening));
+  });
+
+  genreFilter.addEventListener("change", () => {
+    libraryFilters.genre = genreFilter.value;
+    renderFilteredBookList(bookList);
+  });
+
+  statusFilter.addEventListener("change", () => {
+    libraryFilters.status = statusFilter.value;
+    renderFilteredBookList(bookList);
+  });
+
+  ratingFilter.addEventListener("change", () => {
+    libraryFilters.rating = ratingFilter.value;
+    renderFilteredBookList(bookList);
+  });
+
+  clearFiltersButton.addEventListener("click", () => {
+    librarySearchQuery = "";
+    libraryFilters = { genre: "all", status: "all", rating: "all" };
+    searchInput.value = "";
+    genreFilter.value = "all";
+    statusFilter.value = "all";
+    ratingFilter.value = "all";
+    renderFilteredBookList(bookList);
+  });
 
   addBookButton.addEventListener("click", () => openAddModal(container));
   profileSettingsButton.addEventListener("click", () => navigateTo("/settings"));
@@ -186,7 +296,7 @@ function renderLibrary(container, user) {
 
   unsubscribeBooks = watchMyBooks((books) => {
     currentBooks = books;
-    renderBookList(bookList, books);
+    renderFilteredBookList(bookList);
   }, (error) => {
     bookList.innerHTML = `<p class="message">${escapeHtml(error.message)}</p>`;
     showToast(error.message, "error");
@@ -354,6 +464,72 @@ function renderLibrary(container, user) {
       handleCoverFile(file, modal.querySelector("#book-form"));
     }
   });
+}
+
+function normalizeSearchValue(value) {
+  return String(value ?? "").toLowerCase().trim();
+}
+
+function bookMatchesLibrarySearch(book) {
+  const query = normalizeSearchValue(librarySearchQuery);
+
+  if (!query) {
+    return true;
+  }
+
+  const searchableText = [
+    book.title,
+    book.author,
+    book.synopsis,
+    book.tags,
+    book.genre,
+    book.status,
+    book.notes,
+    book.year
+  ]
+    .map(normalizeSearchValue)
+    .join(" ");
+
+  return searchableText.includes(query);
+}
+
+function bookMatchesLibraryFilters(book) {
+  if (libraryFilters.genre !== "all" && book.genre !== libraryFilters.genre) {
+    return false;
+  }
+
+  if (libraryFilters.status !== "all" && book.status !== libraryFilters.status) {
+    return false;
+  }
+
+  if (libraryFilters.rating !== "all") {
+    const minimumRating = Number(libraryFilters.rating);
+    const bookRating = Number(book.rating || 0);
+
+    if (bookRating < minimumRating) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function renderFilteredBookList(bookList) {
+  const filteredBooks = currentBooks.filter((book) =>
+    bookMatchesLibrarySearch(book) && bookMatchesLibraryFilters(book)
+  );
+
+  if (currentBooks.length > 0 && filteredBooks.length === 0) {
+    bookList.innerHTML = `
+      <div class="empty-library">
+        <h3>No matching books</h3>
+        <p class="muted">Try changing your search or clearing one of the filters.</p>
+      </div>
+    `;
+    return;
+  }
+
+  renderBookList(bookList, filteredBooks);
 }
 
 function renderBookList(bookList, books) {
