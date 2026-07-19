@@ -24,6 +24,10 @@
   margin: 0;
 }
 
+.statistics-card-header #export-report {
+  justify-self: end;
+}
+
 .statistics-filter-row {
   align-items: center;
   display: flex;
@@ -437,6 +441,10 @@
     justify-self: center;
   }
 
+  .statistics-card-header #export-report {
+    justify-self: center;
+  }
+
   .statistics-filter-row {
     justify-content: center;
   }
@@ -491,6 +499,10 @@
 
   .statistics-page .library-actions-main,
   .statistics-page .library-actions-main button {
+    width: 100%;
+  }
+
+  .statistics-card-header #export-report {
     width: 100%;
   }
 
