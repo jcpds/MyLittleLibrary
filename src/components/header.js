@@ -128,6 +128,14 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
               </button>
 
               <button
+                class="header-dropdown-item ${currentPage === "import-export-books" ? "active" : ""}"
+                data-path="/import-export-books"
+                role="menuitem"
+              >
+                Import / Export Books
+              </button>
+
+              <button
                 id="header-logout"
                 class="header-dropdown-item"
                 type="button"

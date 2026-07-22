@@ -114,6 +114,10 @@ function renderLibrary(container, user) {
                   Statistics
                 </button>
 
+                <button type="button" data-library-path="/import-export-books" role="menuitem">
+                  Import / Export Books
+                </button>
+
                 <button id="logout" type="button" role="menuitem">
                   Logout
                 </button>

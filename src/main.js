@@ -7,6 +7,7 @@ import { renderStatisticsPage } from './pages/statistics.js';
 import { renderSettingsPage } from './pages/settings.js';
 import { renderReadingGoalPage } from './pages/reading-goal.js';
 import { renderCustomizationPage } from './pages/customization.js';
+import { renderImportExportBooksPage } from './pages/import-export-books.js';
 import { renderPageNotFound } from './pages/page-not-found.js';
 import { initNotificationBanner } from './components/notification-banner.js';
 import { watchAuth } from './firebase-backend/auth.js';
@@ -55,6 +56,10 @@ function handleNavigation() {
 
     case '/customization':
       renderCustomizationPage(app);
+      break;
+
+    case '/import-export-books':
+      renderImportExportBooksPage(app);
       break;
 
     default:
