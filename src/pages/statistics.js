@@ -46,7 +46,9 @@ export async function renderStatisticsPage(container) {
               </select>
             </div>
 
-            <div></div>
+            <button id="export-report" class="darker-button" type="button">
+              Export Report
+            </button>
           </div>
 
           <div id="statistics-content">
@@ -58,6 +60,8 @@ export async function renderStatisticsPage(container) {
   `;
 
   setupHeaderNavigation();
+
+  document.getElementById("export-report").addEventListener("click", exportStatisticsReport);
 
   document.getElementById("statistics-content").addEventListener("click", handleStatisticsClick);
 
@@ -917,6 +921,596 @@ function parseDate(value) {
 
 function stars(rating) {
   return "★".repeat(rating) + "☆".repeat(5 - rating);
+}
+
+function exportStatisticsReport() {
+  if (allBooks.length === 0) {
+    window.alert("There are no books to export.");
+    return;
+  }
+
+  const period = PERIODS[currentPeriodKey] || PERIODS.month;
+  const books = filterBooksByPeriod(allBooks, period);
+  const statusCounts = getStatusCounts(books);
+  const ratingCounts = getRatingCounts(books);
+  const readingTimes = getReadingTimes(books);
+  const unreadBooks = getUnreadBooksByAddedDate(books);
+  const averageDays = getAverageDays(readingTimes);
+  const averageRating = getAverageRating(books);
+  const startedBooks = getStartedBookBuckets(books, currentPeriodKey, period);
+
+  const periodFileName = period.label
+    .toLowerCase()
+    .replaceAll(" ", "-");
+
+  const reportHtml = buildExportReport({
+    period,
+    books,
+    statusCounts,
+    ratingCounts,
+    readingTimes,
+    unreadBooks,
+    averageDays,
+    averageRating,
+    startedBooks
+  });
+
+  const reportFile = new Blob([reportHtml], {
+    type: "text/html;charset=utf-8"
+  });
+
+  const downloadUrl = URL.createObjectURL(reportFile);
+  const downloadLink = document.createElement("a");
+
+  downloadLink.href = downloadUrl;
+  downloadLink.download =
+    `my-little-library-${periodFileName}-report-${todayIsoDate()}.html`;
+
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+
+  URL.revokeObjectURL(downloadUrl);
+}
+
+function buildExportReport(report) {
+  const exportedAt = new Date().toLocaleString("en-US", {
+    dateStyle: "long",
+    timeStyle: "short"
+  });
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Little Library Report</title>
+
+  <style>
+    :root {
+      --cream: #fffaf2;
+      --tan: #efe3d0;
+      --paper: #fffdf8;
+      --brown-dark: #3b2416;
+      --brown: #704522;
+      --red-brown: #8f2b2b;
+      --gold: #d8a24a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, var(--cream), var(--tan));
+      color: var(--brown-dark);
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .report-topbar {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .report-topbar h1 {
+      margin: 0 0 0.35rem;
+      color: var(--brown-dark);
+      font-size: 2.15rem;
+    }
+
+    .report-topbar p {
+      margin: 0;
+    }
+
+    .report-period {
+      background: rgba(255, 250, 242, 0.9);
+      border: 1px solid rgba(216, 162, 74, 0.5);
+      border-radius: 999px;
+      color: var(--brown);
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 0.45rem 0.8rem;
+      white-space: nowrap;
+    }
+
+    .report-card {
+      background: var(--paper);
+      border: 1px solid rgba(59, 36, 22, 0.14);
+      border-radius: 20px;
+      box-shadow: 0 12px 28px rgba(59, 36, 22, 0.12);
+      padding: 1.5rem;
+    }
+
+    .report-section {
+      background: rgba(255, 253, 248, 0.86);
+      border: 1px solid rgba(59, 36, 22, 0.14);
+      border-radius: 16px;
+      margin-bottom: 1rem;
+      padding: 1rem 1.25rem;
+    }
+
+    .report-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .report-section h2 {
+      margin: 0 0 0.85rem;
+      color: var(--brown-dark);
+      font-size: 1.35rem;
+    }
+
+    .muted {
+      color: var(--brown);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .summary-card {
+      background: rgba(255, 253, 248, 0.86);
+      border: 1px solid rgba(59, 36, 22, 0.14);
+      border-radius: 16px;
+      padding: 1rem;
+    }
+
+    .summary-card span {
+      color: var(--brown);
+      display: block;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+
+    .summary-card strong {
+      color: var(--brown-dark);
+      font-size: 2rem;
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .two-column .report-section {
+      margin-bottom: 0;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border: 1px solid rgba(59, 36, 22, 0.22);
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid rgba(59, 36, 22, 0.2);
+      border-right: 1px solid rgba(59, 36, 22, 0.16);
+      padding: 0.7rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(239, 227, 208, 0.9);
+      color: var(--brown-dark);
+      font-weight: 800;
+    }
+
+    td {
+      background: rgba(255, 253, 248, 0.7);
+      color: var(--brown);
+    }
+
+    td:first-child {
+      color: var(--brown-dark);
+      font-weight: 700;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(239, 227, 208, 0.22);
+    }
+
+    tbody tr:hover td {
+      background: rgba(239, 227, 208, 0.48);
+    }
+
+    .two-column table {
+      border: 0;
+    }
+
+    .two-column td {
+      background: transparent;
+      border-bottom: 1px solid rgba(59, 36, 22, 0.14);
+      border-right: 0;
+      color: var(--brown);
+      padding: 0.65rem 0;
+    }
+
+    .two-column td:first-child {
+      color: var(--brown-dark);
+      font-weight: 400;
+    }
+
+    .two-column td:last-child {
+      text-align: right;
+    }
+
+    .two-column tbody tr:nth-child(even) td,
+    .two-column tbody tr:hover td {
+      background: transparent;
+    }
+
+    .two-column tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .catalog-table {
+      min-width: 1100px;
+    }
+
+    .empty {
+      color: var(--brown);
+      font-style: italic;
+    }
+
+    @media (max-width: 700px) {
+      main {
+        padding: 1rem;
+      }
+
+      .report-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .summary-grid,
+      .two-column {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      main {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .report-card,
+      .report-section,
+      .summary-card {
+        box-shadow: none;
+      }
+
+      .report-section,
+      .summary-card {
+        break-inside: avoid;
+      }
+
+      .table-wrapper {
+        overflow: visible;
+      }
+
+      tbody tr:hover td {
+        background: inherit;
+      }
+
+      .two-column tbody tr:hover td {
+        background: transparent;
+      }
+
+      .catalog-table {
+        min-width: 0;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header class="report-topbar">
+      <div>
+        <h1>My Little Library Report</h1>
+        <p class="muted">Exported: ${escapeHtml(exportedAt)}</p>
+      </div>
+
+      <span class="report-period">
+        ${escapeHtml(report.period.label)}
+      </span>
+    </header>
+
+    <section class="report-card">
+      <div class="summary-grid">
+        <article class="summary-card">
+          <span>Total Books in Period</span>
+          <strong>${report.books.length}</strong>
+        </article>
+
+        <article class="summary-card">
+          <span>Average Days to Read</span>
+          <strong>${report.averageDays ?? "N/A"}</strong>
+        </article>
+
+        <article class="summary-card">
+          <span>Average Rating</span>
+          <strong>${report.averageRating ?? "N/A"}</strong>
+        </article>
+      </div>
+
+      <div class="two-column">
+        <section class="report-section">
+          <h2>Status Breakdown</h2>
+
+          ${buildSimpleTable([
+            ["Read", report.statusCounts.read],
+            ["Reading", report.statusCounts.reading],
+            ["Unread", report.statusCounts.unread]
+          ])}
+        </section>
+
+        <section class="report-section">
+          <h2>Rating Breakdown</h2>
+
+          ${buildSimpleTable(
+            [5, 4, 3, 2, 1].map((rating) => [
+              `${rating} ${rating === 1 ? "star" : "stars"}`,
+              report.ratingCounts[rating]
+            ])
+          )}
+        </section>
+      </div>
+
+      <section class="report-section">
+        <h2>Books Started Over Time</h2>
+        ${buildStartedBooksExportTable(report.startedBooks)}
+      </section>
+
+      <section class="report-section">
+        <h2>Unread Books</h2>
+        ${buildUnreadBooksExportTable(report.unreadBooks)}
+      </section>
+
+      <section class="report-section">
+        <h2>Reading Time Comparison</h2>
+        ${buildReadingTimesExportTable(report.readingTimes)}
+      </section>
+
+      <section class="report-section">
+        <h2>Complete Book Catalog</h2>
+        <p class="muted">Includes every book in your catalog.</p>
+        ${buildCatalogExportTable(allBooks)}
+      </section>
+    </section>
+  </main>
+</body>
+</html>`;
+}
+
+function buildSimpleTable(rows) {
+  return `
+    <table>
+      <tbody>
+        ${rows
+          .map(([label, value]) => {
+            return `
+              <tr>
+                <td>${escapeHtml(label)}</td>
+                <td><strong>${escapeHtml(value)}</strong></td>
+              </tr>
+            `;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function buildStartedBooksExportTable(startedBooks) {
+  if (startedBooks.length === 0) {
+    return `<p class="empty">No books with start dates were found for this period.</p>`;
+  }
+
+  return `
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>Books Started</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${startedBooks
+            .map((item) => {
+              return `
+                <tr>
+                  <td>${escapeHtml(item.label)}</td>
+                  <td>${item.total}</td>
+                </tr>
+              `;
+            })
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function buildUnreadBooksExportTable(unreadBooks) {
+  if (unreadBooks.length === 0) {
+    return `<p class="empty">No unread books were found for this period.</p>`;
+  }
+
+  return `
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Date Added</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${unreadBooks
+            .map((book) => {
+              return `
+                <tr>
+                  <td>${escapeHtml(book.title)}</td>
+                  <td>${escapeHtml(book.author)}</td>
+                  <td>${escapeHtml(book.addedLabel)}</td>
+                </tr>
+              `;
+            })
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function buildReadingTimesExportTable(readingTimes) {
+  if (readingTimes.length === 0) {
+    return `<p class="empty">No completed books with valid start and end dates were found for this period.</p>`;
+  }
+
+  return `
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Reading Time</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${readingTimes
+            .map((book) => {
+              return `
+                <tr>
+                  <td>${escapeHtml(book.title)}</td>
+                  <td>${escapeHtml(book.author)}</td>
+                  <td>${book.days} ${book.days === 1 ? "day" : "days"}</td>
+                </tr>
+              `;
+            })
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function buildCatalogExportTable(books) {
+  if (books.length === 0) {
+    return `<p class="empty">No books were found.</p>`;
+  }
+
+  return `
+    <div class="table-wrapper">
+      <table class="catalog-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Year</th>
+            <th>Genre</th>
+            <th>Status</th>
+            <th>Rating</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Tags</th>
+            <th>Synopsis</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${books
+            .map((book) => {
+              return `
+                <tr>
+                  <td>${escapeHtml(book.title || "Untitled Book")}</td>
+                  <td>${escapeHtml(book.author || "Unknown author")}</td>
+                  <td>${escapeHtml(book.year || "")}</td>
+                  <td>${escapeHtml(book.genre || "Other")}</td>
+                  <td>${escapeHtml(book.status || "unread")}</td>
+                  <td>${escapeHtml(book.rating || 0)}</td>
+                  <td>${escapeHtml(book.startDate || "N/A")}</td>
+                  <td>${escapeHtml(book.endDate || "N/A")}</td>
+                  <td>${escapeHtml(book.tags || "")}</td>
+                  <td>${escapeHtml(book.synopsis || "")}</td>
+                  <td>${escapeHtml(book.notes || "")}</td>
+                </tr>
+              `;
+            })
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function todayIsoDate() {
+  return new Date().toISOString().slice(0, 10);
 }
 
 function navigateTo(path) {
