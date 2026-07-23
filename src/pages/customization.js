@@ -35,7 +35,7 @@ export async function renderCustomizationPage(container) {
         ${renderHeader("customization", localStorage.getItem("mll_profile_photo") || auth.currentUser?.photoURL)}
         <section class="settings-page">
             <h1>Customization</h1>
-            <div class="settings-form">
+            <div class="settings-form theme-form">
                 <label>Theme</label>
                 <div class="theme-options">
                     <button class="theme-btn ${currentTheme === "light" ? "active" : ""}" data-theme="light">
@@ -53,6 +53,14 @@ export async function renderCustomizationPage(container) {
                     <button class="theme-btn ${currentTheme === "autumn" ? "active" : ""}" data-theme="autumn">
                         <div class="theme-swatch theme-swatch-autumn"></div>
                         Autumn
+                    </button>
+                    <button class="theme-btn ${currentTheme === "winter" ? "active" : ""}" data-theme="winter">
+                        <div class="theme-swatch theme-swatch-winter"></div>
+                        Winter
+                    </button>
+                    <button class="theme-btn ${currentTheme === "spring" ? "active" : ""}" data-theme="spring">
+                        <div class="theme-swatch theme-swatch-spring"></div>
+                        Spring
                     </button>
                 </div>
             </div>

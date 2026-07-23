@@ -13,7 +13,7 @@
   --landing-card-gap: 32px;
 }
 
-/* Dark theme — overrides every variable so the whole app flips automatically.
+/* Dark theme overrides every variable so the whole app flips automatically.
    Any element using var(--cream), var(--paper) etc. picks up the dark values below
    as soon as data-theme="dark" is set on the <html> element. */
 [data-theme="dark"] {
@@ -28,7 +28,7 @@
   --gold: #d8a24a;
 }
 
-/* Summer theme — palette pulled from the beach icon set */
+/* Summer theme, palette pulled from the beach icon set */
 [data-theme="summer"] {
   --cream: #e0f4fc;
   --tan: #aad8f0;
@@ -121,7 +121,7 @@
   border-color: var(--brown);
 }
 
-/* Sky-to-ocean-to-sand gradient — ocean is a narrow band at the horizon,
+/* Sky-to-ocean-to-sand gradient. Ocean is a narrow band at the horizon,
    sandy beach fills the bottom 2/3 of the screen so items look like they're on the beach */
 [data-theme="summer"] body {
   background: linear-gradient(
@@ -164,7 +164,7 @@
   z-index: 1;
 }
 
-/* Balls sit BEHIND the wave (z-index 1) — partially submerged in the water */
+/* Balls sit BEHIND the wave (z-index 1), partially submerged in the water */
 .summer-ball-1 {
   position: absolute;
   z-index: 1;
@@ -187,7 +187,7 @@
   animation: summer-float 2.6s ease-in-out infinite 0.9s;
 }
 
-/* Wave sits IN FRONT of balls (z-index 2) — 200% wide for seamless scroll animation */
+/* Wave sits IN FRONT of balls (z-index 2), 200% wide for seamless scroll animation */
 .summer-wave {
   position: absolute;
   z-index: 2;
@@ -198,7 +198,7 @@
   animation: summer-wave-move 14s linear infinite;
 }
 
-/* Sun, umbrella and chair sit IN FRONT of the wave (z-index 3) — on the sand */
+/* Sun, umbrella and chair sit IN FRONT of the wave (z-index 3), on the sand */
 .summer-sun {
   position: absolute;
   z-index: 3;
@@ -206,8 +206,9 @@
   right: 14px;
   width: 88px;
   height: 88px;
+  object-fit: contain;
   animation: summer-spin 22s linear infinite;
-  opacity: 0.92;
+  filter: saturate(1.35) brightness(1.08) drop-shadow(0 0 14px rgba(255, 179, 0, 0.6));
 }
 
 .summer-umbrella {
@@ -235,13 +236,13 @@
   to   { transform: rotate(360deg); }
 }
 
-/* Gentle bob + rock — simulates floating in water */
+/* Gentle bob and rock, simulates floating in water */
 @keyframes summer-float {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
   50%       { transform: translateY(-7px) rotate(2deg); }
 }
 
-/* Seamless wave scroll — SVG is 2× wide so -50% = one full viewport width */
+/* Seamless wave scroll: SVG is 2 times wide so -50% is one full viewport width */
 @keyframes summer-wave-move {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
@@ -262,7 +263,7 @@
    Autumn theme
    ============================================================ */
 
-/* Palette — warm earthy tones matching the leaf illustration set */
+/* Palette: warm earthy tones matching the leaf illustration set */
 [data-theme="autumn"] {
   --cream:       #fdf5e6;
   --tan:         #e8cda0;
@@ -341,9 +342,9 @@
   border-color: var(--brown);
 }
 
-/* Flat warm amber, no gradient */
+/* Flat single color from the leaf palette - no gradient, no bands */
 [data-theme="autumn"] body {
-  background: var(--brown-light);
+  background: #eec170;
   min-height: 100vh;
 }
 
@@ -372,6 +373,54 @@
   z-index: 1;
 }
 
+/* Distant hill, behind the near ground and the tree line */
+.autumn-far-hill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.autumn-far-hill svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Middle hill, between the distant hill and the near ground */
+.autumn-mid-hill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.autumn-mid-hill svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Rolling ground/hill, behind the tree line so trunks read as rooted in it */
+.autumn-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.autumn-ground svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Fall tree line, behind the pile so the pile reads as sitting in front of it */
+.autumn-fall-tree {
+  position: absolute;
+  object-fit: contain;
+}
+
 /* Pile leaves scattered along the bottom edge */
 .autumn-pile-leaf {
   position: absolute;
@@ -379,7 +428,7 @@
   object-fit: contain;
 }
 
-/* Falling leaf containers — sway is applied via Web Animations API */
+/* Falling leaf containers, sway is applied via Web Animations API */
 .autumn-leaf-wrap {
   position: absolute;
   top: 0;
@@ -392,7 +441,346 @@
 /* Hide decorations on small screens */
 @media (max-width: 700px) {
   .autumn-leaf-wrap,
-  .autumn-pile-leaf {
+  .autumn-pile-leaf,
+  .autumn-fall-tree,
+  .autumn-far-hill,
+  .autumn-mid-hill,
+  .autumn-ground {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Winter theme
+   ============================================================ */
+
+/* Palette: cool frosty blues matching the forest illustration */
+[data-theme="winter"] {
+  --cream:       #eef5fb;
+  --tan:         #cfe0ee;
+  --paper:       #f7fbff;
+  --brown-dark:  #16324a;
+  --brown:       #3d6d94;
+  --brown-light: #6d9dc0;
+  --red-brown:   #8f2b2b;
+  --green:       #3f5f6f;
+  --gold:        #9fb8cc;
+}
+
+/* Component overrides */
+[data-theme="winter"] .library-book {
+  background: rgba(247, 251, 255, 0.85);
+  border-color: rgba(61, 109, 148, 0.15);
+}
+
+[data-theme="winter"] .library-card,
+[data-theme="winter"] .empty-library {
+  border-color: rgba(61, 109, 148, 0.18);
+}
+
+[data-theme="winter"] .book-modal-panel {
+  border-color: rgba(61, 109, 148, 0.15);
+}
+
+[data-theme="winter"] .modal-close {
+  background: rgba(61, 109, 148, 0.08);
+  border-color: rgba(61, 109, 148, 0.18);
+}
+
+[data-theme="winter"] .book-cover-thumb,
+[data-theme="winter"] .cover-preview {
+  background: rgba(207, 224, 238, 0.35);
+  border-color: rgba(61, 109, 148, 0.2);
+}
+
+[data-theme="winter"] .cover-drop-zone {
+  background: rgba(247, 251, 255, 0.8);
+  border-color: rgba(61, 109, 148, 0.28);
+}
+
+[data-theme="winter"] .stat-box,
+[data-theme="winter"] .statistics-inner-card {
+  background: rgba(247, 251, 255, 0.82);
+  border-color: rgba(61, 109, 148, 0.15);
+}
+
+[data-theme="winter"] .stat-list div,
+[data-theme="winter"] .reading-time-item {
+  border-color: rgba(61, 109, 148, 0.15);
+}
+
+[data-theme="winter"] .statistics-filter-row select {
+  background: var(--paper);
+  border-color: rgba(61, 109, 148, 0.25);
+}
+
+[data-theme="winter"] .auth-card {
+  background: rgba(247, 251, 255, 0.95);
+}
+
+[data-theme="winter"] .auth-form input {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--tan);
+}
+
+[data-theme="winter"] .lighter-button {
+  background: rgba(247, 251, 255, 0.8);
+  border-color: rgba(61, 109, 148, 0.28);
+}
+
+[data-theme="winter"] .lighter-button:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--brown);
+}
+
+/* Pale winter sky fading toward the snow ground where the tree line sits */
+[data-theme="winter"] body {
+  background: linear-gradient(180deg, #cfe3f2 0%, #eef5fb 60%, #ffffff 100%);
+  min-height: 100vh;
+}
+
+[data-theme="winter"] .page-background {
+  background: transparent;
+}
+
+/* ---- Winter decoration graphics ---- */
+
+#mll-winter-deco {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Raise interactive page content above the decorations */
+[data-theme="winter"] .library-page,
+[data-theme="winter"] .settings-page,
+[data-theme="winter"] .statistics-page,
+[data-theme="winter"] .auth-section,
+[data-theme="winter"] .landing-page,
+[data-theme="winter"] .landing-info-section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Tree line, bottom-anchored. Left positions the horizontal center via the
+   translateX(-50%) baked into each tree's inline transform */
+.winter-tree {
+  position: absolute;
+  object-fit: contain;
+}
+
+/* Snow ground, in front of the tree line so trunks read as planted in it */
+.winter-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 170px;
+}
+
+.winter-ground svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.winter-flake-wrap {
+  position: absolute;
+  top: 0;
+}
+
+.winter-flake {
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* Hide decorations on small screens */
+@media (max-width: 700px) {
+  .winter-tree,
+  .winter-ground,
+  .winter-flake-wrap {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Spring theme
+   ============================================================ */
+
+/* Palette: soft blossom pinks and fresh greens */
+[data-theme="spring"] {
+  --cream:       #fdf6f8;
+  --tan:         #f5d5e0;
+  --paper:       #fffbfc;
+  --brown-dark:  #4a2f38;
+  --brown:       #b0637a;
+  --brown-light: #e8a8bc;
+  --red-brown:   #c65a75;
+  --green:       #7a9b5e;
+  --gold:        #e8c34a;
+}
+
+/* Component overrides */
+[data-theme="spring"] .library-book {
+  background: rgba(255, 251, 252, 0.85);
+  border-color: rgba(176, 99, 122, 0.15);
+}
+
+[data-theme="spring"] .library-card,
+[data-theme="spring"] .empty-library {
+  border-color: rgba(176, 99, 122, 0.18);
+}
+
+[data-theme="spring"] .book-modal-panel {
+  border-color: rgba(176, 99, 122, 0.15);
+}
+
+[data-theme="spring"] .modal-close {
+  background: rgba(176, 99, 122, 0.08);
+  border-color: rgba(176, 99, 122, 0.18);
+}
+
+[data-theme="spring"] .book-cover-thumb,
+[data-theme="spring"] .cover-preview {
+  background: rgba(245, 213, 224, 0.35);
+  border-color: rgba(176, 99, 122, 0.2);
+}
+
+[data-theme="spring"] .cover-drop-zone {
+  background: rgba(255, 251, 252, 0.8);
+  border-color: rgba(176, 99, 122, 0.28);
+}
+
+[data-theme="spring"] .stat-box,
+[data-theme="spring"] .statistics-inner-card {
+  background: rgba(255, 251, 252, 0.82);
+  border-color: rgba(176, 99, 122, 0.15);
+}
+
+[data-theme="spring"] .stat-list div,
+[data-theme="spring"] .reading-time-item {
+  border-color: rgba(176, 99, 122, 0.15);
+}
+
+[data-theme="spring"] .statistics-filter-row select {
+  background: var(--paper);
+  border-color: rgba(176, 99, 122, 0.25);
+}
+
+[data-theme="spring"] .auth-card {
+  background: rgba(255, 251, 252, 0.95);
+}
+
+[data-theme="spring"] .auth-form input {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--tan);
+}
+
+[data-theme="spring"] .lighter-button {
+  background: rgba(255, 251, 252, 0.8);
+  border-color: rgba(176, 99, 122, 0.28);
+}
+
+[data-theme="spring"] .lighter-button:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--brown);
+}
+
+/* Fresh spring sky fading toward a soft blossom-pink horizon */
+[data-theme="spring"] body {
+  background: linear-gradient(180deg, #aed4f0 0%, #dff0f7 55%, #fdf1f5 100%);
+  min-height: 100vh;
+}
+
+[data-theme="spring"] .page-background {
+  background: transparent;
+}
+
+/* ---- Spring decoration graphics ---- */
+
+#mll-spring-deco {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Raise interactive page content above the decorations */
+[data-theme="spring"] .library-page,
+[data-theme="spring"] .settings-page,
+[data-theme="spring"] .statistics-page,
+[data-theme="spring"] .auth-section,
+[data-theme="spring"] .landing-page,
+[data-theme="spring"] .landing-info-section {
+  position: relative;
+  z-index: 1;
+}
+
+.spring-tree {
+  position: absolute;
+  object-fit: contain;
+}
+
+/* Distant hill, behind the near ground and the tree line */
+.spring-far-hill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.spring-far-hill svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Grassy ground, behind the tree line - trunk positions are calibrated via
+   SPRING_TREE_CANOPY_BOTTOM to sit low enough to read as planted in it */
+.spring-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.spring-ground svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.spring-petal-wrap {
+  position: absolute;
+  top: 0;
+}
+
+.spring-petal {
+  border-radius: 60% 60% 60% 0;
+}
+
+/* Pile petals scattered along the bottom edge, same layout as the autumn pile leaves */
+.spring-pile-petal {
+  position: absolute;
+  bottom: 0;
+}
+
+.spring-butterfly {
+  object-fit: contain;
+}
+
+/* Hide decorations on small screens */
+@media (max-width: 700px) {
+  .spring-tree,
+  .spring-far-hill,
+  .spring-ground,
+  .spring-petal-wrap,
+  .spring-pile-petal,
+  .spring-butterfly {
     display: none;
   }
 }
@@ -1057,7 +1445,12 @@ button {
   cursor: pointer;
 }
 
-/* Theme selector on the Customization page */
+/* Theme selector on the Customization page. Wider than the plain
+   .settings-form card so all 6 theme buttons fit without overflowing it. */
+.theme-form {
+  max-width: 760px;
+}
+
 .theme-options {
   display: flex;
   gap: 16px;
@@ -1066,6 +1459,7 @@ button {
 
 .theme-btn {
   flex: 1;
+  min-width: 0;
   padding: 16px;
   border-radius: 14px;
   border: 2px solid var(--tan);
@@ -1112,4 +1506,12 @@ button {
 
 .theme-swatch-autumn {
   background: linear-gradient(180deg, #c8d4dc 0%, #c47830 35%, #8b3818 68%, #3a1208 100%);
+}
+
+.theme-swatch-winter {
+  background: linear-gradient(180deg, #eef5fb 0%, #a9c8de 55%, #ffffff 100%);
+}
+
+.theme-swatch-spring {
+  background: linear-gradient(180deg, #aed4f0 0%, #dff0f7 55%, #f3a8c2 100%);
 }
