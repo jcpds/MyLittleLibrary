@@ -370,3 +370,38 @@ export async function getMyBooks() {
     ...document.data(),
   }));
 }
+
+
+export async function importBooks(books) {
+  if (!Array.isArray(books)) {
+    throw new Error("Import file must contain a books array.");
+  }
+
+  const results = {
+    imported: 0,
+    skipped: 0,
+    errors: []
+  };
+
+  for (const [index, book] of books.entries()) {
+    try {
+      await addBook(book);
+      results.imported += 1;
+    } catch (error) {
+      const message = String(error?.message || error);
+
+      if (message.includes("same title and publication year")) {
+        results.skipped += 1;
+        continue;
+      }
+
+      results.errors.push({
+        index,
+        title: String(book?.title || `Book ${index + 1}`),
+        message
+      });
+    }
+  }
+
+  return results;
+}
