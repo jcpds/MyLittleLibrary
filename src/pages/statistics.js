@@ -56,12 +56,51 @@ export async function renderStatisticsPage(container) {
           </div>
         </section>
       </section>
+
+      <div id="export-options-modal" class="export-options-modal" hidden>
+        <div
+          class="export-options-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="export-options-title"
+        >
+          <h2 id="export-options-title">Choose what to export</h2>
+
+          <label class="export-option">
+            <input type="radio" name="export-type" value="statistics">
+            <span>Statistics only</span>
+          </label>
+
+          <label class="export-option">
+            <input type="radio" name="export-type" value="catalog">
+            <span>Catalog only</span>
+          </label>
+
+          <label class="export-option">
+            <input type="radio" name="export-type" value="both" checked>
+            <span>Statistics and Catalog</span>
+          </label>
+
+          <div class="export-options-actions">
+            <button id="cancel-export" class="lighter-button" type="button">
+              Cancel
+            </button>
+
+            <button id="confirm-export" class="darker-button" type="button">
+              Export
+            </button>
+          </div>
+        </div>
+      </div>
     </main>
   `;
 
   setupHeaderNavigation();
 
-  document.getElementById("export-report").addEventListener("click", exportStatisticsReport);
+  document.getElementById("export-report").addEventListener("click", openExportOptions);
+  document.getElementById("cancel-export").addEventListener("click", closeExportOptions);
+  document.getElementById("confirm-export").addEventListener("click", confirmExport);
+  document.getElementById("export-options-modal").addEventListener("click", handleExportModalClick);
 
   document.getElementById("statistics-content").addEventListener("click", handleStatisticsClick);
 
@@ -923,7 +962,28 @@ function stars(rating) {
   return "★".repeat(rating) + "☆".repeat(5 - rating);
 }
 
-function exportStatisticsReport() {
+function openExportOptions() {
+  document.getElementById("export-options-modal").hidden = false;
+}
+
+function closeExportOptions() {
+  document.getElementById("export-options-modal").hidden = true;
+}
+
+function confirmExport() {
+  const selectedOption = document.querySelector('input[name="export-type"]:checked');
+
+  closeExportOptions();
+  exportStatisticsReport(selectedOption.value);
+}
+
+function handleExportModalClick(event) {
+  if (event.target.id === "export-options-modal") {
+    closeExportOptions();
+  }
+}
+
+function exportStatisticsReport(exportType) {
   if (allBooks.length === 0) {
     window.alert("There are no books to export.");
     return;
@@ -931,6 +991,12 @@ function exportStatisticsReport() {
 
   const period = PERIODS[currentPeriodKey] || PERIODS.month;
   const books = filterBooksByPeriod(allBooks, period);
+
+  if (books.length === 0) {
+    window.alert("There are no books to export for the selected time period.");
+    return;
+  }
+
   const statusCounts = getStatusCounts(books);
   const ratingCounts = getRatingCounts(books);
   const readingTimes = getReadingTimes(books);
@@ -944,6 +1010,7 @@ function exportStatisticsReport() {
     .replaceAll(" ", "-");
 
   const reportHtml = buildExportReport({
+    exportType,
     period,
     books,
     statusCounts,
@@ -962,9 +1029,16 @@ function exportStatisticsReport() {
   const downloadUrl = URL.createObjectURL(reportFile);
   const downloadLink = document.createElement("a");
 
+    const exportFileType = 
+    exportType === "catalog"
+    ? "catalog"
+    : exportType === "statistics"
+      ? "statistics"
+      : "report";
+
   downloadLink.href = downloadUrl;
   downloadLink.download =
-    `my-little-library-${periodFileName}-report-${todayIsoDate()}.html`;
+    `my-little-library-${periodFileName}-${exportFileType}-${todayIsoDate()}.html`;
 
   document.body.appendChild(downloadLink);
   downloadLink.click();
@@ -974,6 +1048,14 @@ function exportStatisticsReport() {
 }
 
 function buildExportReport(report) {
+  const includeStatistics =
+    report.exportType === "statistics" ||
+    report.exportType === "both";
+
+  const includeCatalog =
+    report.exportType === "catalog" ||
+    report.exportType === "both";
+
   const exportedAt = new Date().toLocaleString("en-US", {
     dateStyle: "long",
     timeStyle: "short"
@@ -1274,66 +1356,70 @@ function buildExportReport(report) {
     </header>
 
     <section class="report-card">
-      <div class="summary-grid">
-        <article class="summary-card">
-          <span>Total Books in Period</span>
-          <strong>${report.books.length}</strong>
-        </article>
+      ${includeStatistics ? `
+        <div class="summary-grid">
+          <article class="summary-card">
+            <span>Total Books in Period</span>
+            <strong>${report.books.length}</strong>
+          </article>
 
-        <article class="summary-card">
-          <span>Average Days to Read</span>
-          <strong>${report.averageDays ?? "N/A"}</strong>
-        </article>
+          <article class="summary-card">
+            <span>Average Days to Read</span>
+            <strong>${report.averageDays ?? "N/A"}</strong>
+          </article>
 
-        <article class="summary-card">
-          <span>Average Rating</span>
-          <strong>${report.averageRating ?? "N/A"}</strong>
-        </article>
-      </div>
+          <article class="summary-card">
+            <span>Average Rating</span>
+            <strong>${report.averageRating ?? "N/A"}</strong>
+          </article>
+        </div>
 
-      <div class="two-column">
+        <div class="two-column">
+          <section class="report-section">
+            <h2>Status Breakdown</h2>
+
+            ${buildSimpleTable([
+              ["Read", report.statusCounts.read],
+              ["Reading", report.statusCounts.reading],
+              ["Unread", report.statusCounts.unread]
+            ])}
+          </section>
+
+          <section class="report-section">
+            <h2>Rating Breakdown</h2>
+
+            ${buildSimpleTable(
+              [5, 4, 3, 2, 1].map((rating) => [
+                `${rating} ${rating === 1 ? "star" : "stars"}`,
+                report.ratingCounts[rating]
+              ])
+            )}
+          </section>
+        </div>
+
         <section class="report-section">
-          <h2>Status Breakdown</h2>
-
-          ${buildSimpleTable([
-            ["Read", report.statusCounts.read],
-            ["Reading", report.statusCounts.reading],
-            ["Unread", report.statusCounts.unread]
-          ])}
+          <h2>Books Started Over Time</h2>
+          ${buildStartedBooksExportTable(report.startedBooks)}
         </section>
 
         <section class="report-section">
-          <h2>Rating Breakdown</h2>
-
-          ${buildSimpleTable(
-            [5, 4, 3, 2, 1].map((rating) => [
-              `${rating} ${rating === 1 ? "star" : "stars"}`,
-              report.ratingCounts[rating]
-            ])
-          )}
+          <h2>Unread Books</h2>
+          ${buildUnreadBooksExportTable(report.unreadBooks)}
         </section>
-      </div>
 
-      <section class="report-section">
-        <h2>Books Started Over Time</h2>
-        ${buildStartedBooksExportTable(report.startedBooks)}
-      </section>
+        <section class="report-section">
+          <h2>Reading Time Comparison</h2>
+          ${buildReadingTimesExportTable(report.readingTimes)}
+        </section>
+      ` : ""}
 
-      <section class="report-section">
-        <h2>Unread Books</h2>
-        ${buildUnreadBooksExportTable(report.unreadBooks)}
-      </section>
-
-      <section class="report-section">
-        <h2>Reading Time Comparison</h2>
-        ${buildReadingTimesExportTable(report.readingTimes)}
-      </section>
-
-      <section class="report-section">
-        <h2>Complete Book Catalog</h2>
-        <p class="muted">Includes every book in your catalog.</p>
-        ${buildCatalogExportTable(allBooks)}
-      </section>
+      ${includeCatalog ? `
+        <section class="report-section">
+          <h2>Book Catalog</h2>
+          <p class="muted">Includes books from the selected time period.</p>
+          ${buildCatalogExportTable(report.books)}
+        </section>
+      ` : ""}
     </section>
   </main>
 </body>
