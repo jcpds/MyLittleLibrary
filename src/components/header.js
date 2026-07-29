@@ -50,15 +50,17 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
         <span class="header-brand-text">My Little Library</span>
       </button>
 
-      <nav class="header-sections" aria-label="Landing page sections">
-        ${sectionLinks.map((link) => {
-          return `
-            <button class="header-link" data-section-id="${link.sectionId}">
-              ${link.label}
-            </button>
-          `;
-        }).join("")}
-      </nav>
+      ${currentPage === "landing" ? `
+        <nav class="header-sections" aria-label="Landing page sections">
+          ${sectionLinks.map((link) => {
+            return `
+              <button class="header-link" data-section-id="${link.sectionId}">
+                ${link.label}
+              </button>
+            `;
+          }).join("")}
+        </nav>
+      ` : ""}
 
       <nav class="header-actions" aria-label="Account navigation">
         ${!isAuthenticated ? actionLinks.map((link) => {
