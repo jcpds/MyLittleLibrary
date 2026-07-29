@@ -45,7 +45,7 @@ export function renderHeader(currentPage = "landing", userPhotoURL = null) {
 
   return `
     <header class="site-header">
-      <button class="header-brand" data-path="/landing" aria-label="Go to landing page">
+      <button class="header-brand" data-path="${isAuthenticated ? "/library" : "/landing"}" aria-label="${isAuthenticated ? "Go to your library" : "Go to landing page"}">
         <span class="header-brand-book" aria-hidden="true"></span>
         <span class="header-brand-text">My Little Library</span>
       </button>
