@@ -88,6 +88,16 @@ export function mountGoalProgressInto(el) {
     return () => { if (unsub) unsub(); };
 }
 
+// refreshGoalWidget()
+// Re-fetches settings and restarts the floating widget's listener.
+// Call this after saving a new goal/timeframe so the widget picks up the change
+// instead of continuing to use whatever settings it was first mounted with.
+export function refreshGoalWidget() {
+    if (!widgetEl) return;
+    if (unsubscribeWidget) { unsubscribeWidget(); unsubscribeWidget = null; }
+    unsubscribeWidget = mountGoalProgressInto(widgetEl);
+}
+
 // Stops the live listener and removes the floating widget from the DOM.
 // Called automatically when the user logs out.
 function teardownWidget() {

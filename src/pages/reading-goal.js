@@ -8,7 +8,9 @@ import { auth } from "../firebase-backend/firebase.js";
 //Imported to add the universal site header to this page
 import { renderHeader, setupHeaderNavigation } from "../components/header.js";
 //Imported to show a live progress bar toward the reading goal
-import { mountGoalProgressInto } from "../components/reading-goal-progress.js";
+import { mountGoalProgressInto, refreshGoalWidget } from "../components/reading-goal-progress.js";
+//Imported so the goal-reached banner picks up a saved goal/timeframe change immediately
+import { refreshBanner } from "../components/notification-banner.js";
 
 //renderReadingGoalPage()
 //Called by the router in main.js when the user navigates to /reading-goal
@@ -83,7 +85,7 @@ export async function renderReadingGoalPage(container) {
     `;
 
     setupHeaderNavigation();
-    mountGoalProgressInto(document.getElementById("goal-progress"));
+    let unsubscribeGoalProgress = mountGoalProgressInto(document.getElementById("goal-progress"));
 
     document.getElementById("reading-goal-form").addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -96,6 +98,14 @@ export async function renderReadingGoalPage(container) {
                 readingGoalTimeframe: document.getElementById("readingGoalTimeframe").value,
             });
             message.textContent = "Goal saved";
+
+            // Everything that shows goal progress (this page's own bar, the floating
+            // widget, and the goal-reached banner) fetched settings once when it first
+            // mounted, so none of them would otherwise notice this save. Refresh them all.
+            unsubscribeGoalProgress?.();
+            unsubscribeGoalProgress = mountGoalProgressInto(document.getElementById("goal-progress"));
+            refreshGoalWidget();
+            refreshBanner();
         } catch (error) {
             message.textContent = "Error saving goal: " + error.message;
         }

@@ -33,6 +33,42 @@ function teardownBanner()
     if (bannerEl) { bannerEl.remove(); bannerEl = null; }
 }
 
+// startWatching(settings)
+// (Re)starts the books listener using the given settings snapshot.
+// Pulled out of setupBanner() so refreshBanner() can re-run it with fresh
+// settings without recreating the banner element itself.
+function startWatching(settings)
+{
+    if (unsubscribeBooks) { unsubscribeBooks(); unsubscribeBooks = null; }
+
+    if (!settings.notifications?.banner) return;
+
+    const goal = settings.readingGoal || 0;
+    if (goal === 0) return;
+
+    const timeframe = settings.readingGoalTimeframe || "year";
+    const periodStart = getPeriodStart(timeframe);
+    let prevCount = null;
+
+    unsubscribeBooks = watchMyBooks((books) =>
+    {
+        const booksRead = books.filter((book) =>
+        {
+            if (book.status !== "read" || !book.endDate) return false;
+            return new Date(book.endDate) >= periodStart;
+        }).length;
+
+        if (prevCount !== null && prevCount < goal && booksRead >= goal)
+        {
+            const message = bannerEl.querySelector("#banner-message");
+            if (message) message.textContent = `You've reached your reading goal of ${goal} books this ${timeframe}!`;
+            bannerEl.classList.remove("hidden");
+        }
+
+        prevCount = booksRead;
+    });
+}
+
 function setupBanner()
 {
     if (bannerEl) return;
@@ -50,35 +86,17 @@ function setupBanner()
         bannerEl.classList.add("hidden");
     });
 
-    getUserSettings().then((settings) =>
-    {
-        if (!settings.notifications?.banner) return;
+    getUserSettings().then(startWatching);
+}
 
-        const goal = settings.readingGoal || 0;
-        if (goal === 0) return;
-
-        const timeframe = settings.readingGoalTimeframe || "year";
-        const periodStart = getPeriodStart(timeframe);
-        let prevCount = null;
-
-        unsubscribeBooks = watchMyBooks((books) =>
-        {
-            const booksRead = books.filter((book) =>
-            {
-                if (book.status !== "read" || !book.endDate) return false;
-                return new Date(book.endDate) >= periodStart;
-            }).length;
-
-            if (prevCount !== null && prevCount < goal && booksRead >= goal)
-            {
-                const message = bannerEl.querySelector("#banner-message");
-                if (message) message.textContent = `You've reached your reading goal of ${goal} books this ${timeframe}!`;
-                bannerEl.classList.remove("hidden");
-            }
-
-            prevCount = booksRead;
-        });
-    });
+// refreshBanner()
+// Re-fetches settings and restarts the goal-tracking listener with the new
+// goal/timeframe. Call this after saving a goal change so the banner's
+// "did you cross the goal" check uses the goal you just saved.
+export function refreshBanner()
+{
+    if (!bannerEl) return;
+    getUserSettings().then(startWatching);
 }
 
 export function initNotificationBanner()
